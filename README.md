@@ -1,2 +1,60 @@
 # convocatorias_oposiciones
-convocatorias oposiciones de informatica
+
+Busca cada día plazas públicas de informática en los boletines oficiales de España y
+genera un informe solo con lo que no había salido antes.
+
+**Cobertura actual: 4 de 63 boletines** (BOE, BOCYL, BOC de Canarias y BOP de Córdoba).
+El resto está catalogado y pendiente; cada informe lista lo que no ha consultado.
+El plan está en [ROADMAP.md](ROADMAP.md).
+
+## Uso
+
+Necesitas Python 3.10 o posterior y el código. En cualquier máquina:
+
+```bash
+git clone https://github.com/skaidan/convocatorias_oposiciones
+cd convocatorias_oposiciones
+python lanzar.py                       # informe de ayer y hoy
+```
+
+La primera vez crea un entorno en `.venv` e instala las dependencias. En algunos sistemas el comando es `python3`.
+
+```bash
+python lanzar.py --sincronizar         # comparte el histórico entre máquinas
+python lanzar.py --fecha 2026-12-30    # otro día de referencia
+python lanzar.py --fuente boe          # una sola fuente
+python lanzar.py fuentes               # lista de boletines y su estado
+python lanzar.py sondear               # qué boletines pendientes responden
+```
+
+**Si usas varias máquinas**, pon siempre `--sincronizar`: trae el histórico de GitHub antes de buscar y sube
+el informe al terminar. Sin esa opción, cada máquina lleva su propia cuenta de lo ya visto. Necesita permiso de escritura en el repositorio.
+
+Para las pruebas: `pip install -r requirements.txt pytest` y `python -m pytest`.
+
+Con `--fecha`, añade `--no-guardar` si solo quieres probar: así no cambia el histórico.
+
+- `informes/`: un informe por ejecución, en Markdown y JSON.
+- `datos/historico.json`: lo ya mostrado y hasta qué día se ha leído cada fuente. Si se borra, todo vuelve a ser nuevo.
+
+El flujo `.github/workflows/diario.yml` lo ejecuta a diario y guarda el resultado en el repositorio. Es opcional: `lanzar.py` hace lo mismo sin gastar cuota de Actions.
+
+## Cómo decide
+
+1. Lee los sumarios de ayer y hoy. Si una fuente falló, retrocede hasta el día que falta (máximo 15).
+2. Abre cada anuncio de empleo. En el BOE los títulos locales solo dicen «proveer varias plazas».
+3. Busca un *puesto* de informática, no la palabra suelta. Los casos dudosos van a «A revisar a mano».
+4. Extrae plazas, grupo, turno, sistema, titulación, plazo y temario. Lo que no encuentra lo deja vacío.
+5. Descarta lo que ya está en el histórico.
+
+## Límites
+
+- El fin de plazo es una **estimación** con festivos nacionales. Compruébalo siempre en las bases.
+- El BOE no suele traer temario ni requisitos de las plazas locales: están en el boletín provincial o autonómico que se indica en «Bases completas en».
+- Los PDF escaneados no se leen; aparecen como error en la tabla de cobertura.
+
+## Añadir un boletín
+
+Si su sumario es HTML con encabezado, título y enlace, basta con configurarlo en
+`convocatorias/fuentes.yaml` (mira `bocyl` o `bop-cordoba`). Si tiene RSS, mira `boc-canarias`.
+Si no, crea un adaptador en `convocatorias/adaptadores/`.

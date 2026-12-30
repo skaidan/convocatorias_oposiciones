@@ -1,0 +1,80 @@
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from datetime import date
+
+from . import extraccion as ex
+from .adaptadores import ADAPTADORES
+from .extraccion import habil
+from .filtro import clasificar, es_docente, parece_empleo, tipo_anuncio
+from .historico import Historico
+from .modelos import Anuncio, Convocatoria
+
+
+@dataclass
+class Resultado:
+    fuente: dict
+    dias: list[date]
+    anuncios: int = 0
+    errores: list[str] = field(default_factory=list)
+    avisos: list[str] = field(default_factory=list)
+    nuevas: list[Convocatoria] = field(default_factory=list)
+
+
+def analizar(anuncio: Anuncio, texto: str, leido: bool = True) -> Convocatoria | None:
+    veredicto = clasificar(f"{anuncio.titulo}\n{anuncio.seccion}" if anuncio.fuente == "boe" else anuncio.titulo, texto)
+    if not veredicto:
+        return None
+    completo = f"{anuncio.titulo}\n{texto}"
+    propio = ex.parrafos_del_puesto(texto) or completo
+    frase, fin = ex.plazo(texto, anuncio.fecha, anuncio.fuente)
+    tipo = tipo_anuncio(anuncio.titulo)
+    return Convocatoria(
+        clave=anuncio.clave, fuente=anuncio.fuente, titulo=anuncio.titulo, organismo=anuncio.organismo,
+        fecha_publicacion=anuncio.fecha.isoformat(), url=anuncio.url, tipo=tipo,
+        confianza=veredicto[0], motivo=veredicto[1],
+        docente=es_docente(f"{anuncio.titulo} {anuncio.seccion}"), texto_leido=leido,
+        plazas=ex.plazas(anuncio.titulo, texto), grupo=ex.grupo(completo), turnos=ex.turnos(propio),
+        sistema=ex.sistema(propio), requisitos=ex.requisitos(texto),
+        plazo=frase, fin_plazo_estimado=fin if tipo in ("convocatoria", "bolsa", "provision") else "",
+        bases_en=ex.bases_en(texto), temario=ex.temario(texto),
+    )
+
+
+def rastrear(cliente, fuente: dict, historico: Historico, hoy: date) -> Resultado:
+    r = Resultado(fuente, historico.dias_a_leer(fuente["id"], hoy))
+    leer = ADAPTADORES[fuente["adaptador"]]
+    completo_hasta, seguido = None, True
+    for dia in r.dias:
+        fallo = False
+        try:
+            anuncios = leer(cliente, fuente, dia)
+        except Exception as e:                       # una fuente rota no para el resto
+            r.errores.append(f"{dia:%d/%m}: {type(e).__name__}: {str(e)[:160]}")
+            seguido = False
+            continue
+        r.anuncios += len(anuncios)
+        if not anuncios and dia < hoy and habil(dia) and fuente.get("diario", True):
+            r.avisos.append(f"{dia:%d/%m}: 0 anuncios en día laborable")
+        for a in anuncios:
+            if not historico.es_nueva(a.clave) or not (fuente.get("solo_empleo") or parece_empleo(a.titulo)):
+                continue
+            texto, leido = "", True
+            try:
+                texto = cliente.texto_documento(a.url_texto)
+            except Exception as e:
+                leido, fallo = False, True
+                r.errores.append(f"{a.id}: no se pudo leer ({type(e).__name__}: {str(e)[:100]})")
+            conv = analizar(a, texto, leido)
+            if conv:
+                r.nuevas.append(conv)
+                if leido:                            # si no, se reintenta en la próxima
+                    historico.apuntar(conv.a_dict(), hoy)
+        seguido = seguido and not fallo
+        if seguido:
+            completo_hasta = dia
+    if completo_hasta:
+        historico.leido_hasta[fuente["id"]] = completo_hasta.isoformat()
+    elif fuente["id"] not in historico.leido_hasta:
+        historico.leido_hasta[fuente["id"]] = r.dias[0].isoformat()
+    return r

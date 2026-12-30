@@ -1,0 +1,336 @@
+# Catálogo de boletines oficiales.
+# Direcciones: https://www.boe.es/legislacion/otros_diarios_oficiales.php (consultado el 31/12/2026)
+#
+# solo_empleo: la fuente ya viene filtrada; se abre cada anuncio aunque el título no diga nada.
+# Con `adaptador`, la fuente está activa. Sin él, está pendiente y el informe lo dice.
+fuentes:
+  - id: boe
+    nombre: BOE
+    ambito: estatal
+    web: "https://www.boe.es/"
+    adaptador: boe
+    solo_empleo: true
+
+  - id: boja
+    nombre: "BOJA (Andalucía)"
+    ambito: autonomico
+    web: "https://www.juntadeandalucia.es/eboja"
+
+  - id: boa
+    nombre: "BOA (Aragón)"
+    ambito: autonomico
+    web: "https://www.boa.aragon.es/"
+
+  - id: bopa
+    nombre: "BOPA (Asturias)"
+    ambito: autonomico
+    web: "https://sede.asturias.es/servicios-del-bopa"
+
+  - id: boib
+    nombre: "BOIB (Illes Balears)"
+    ambito: autonomico
+    web: "http://www.caib.es/eboibfront/?lang=es"
+
+  - id: boc-canarias
+    nombre: "BOC (Canarias)"
+    ambito: autonomico
+    web: "http://www.gobiernodecanarias.org/boc/"
+    adaptador: rss
+    solo_empleo: true
+    url: "https://www.gobiernodecanarias.org/boc/feeds/capitulo/autoridades_personal_oposiciones.rss"
+    diario: false   # algunos días no hay oposiciones
+
+  - id: boc-cantabria
+    nombre: "BOC (Cantabria)"
+    ambito: autonomico
+    web: "https://boc.cantabria.es/boces/"
+
+  - id: docm
+    nombre: "DOCM (Castilla-La Mancha)"
+    ambito: autonomico
+    web: "http://docm.castillalamancha.es/portaldocm/sumario.do"
+
+  - id: bocyl
+    nombre: "BOCYL (Castilla y León)"
+    ambito: autonomico
+    web: "https://bocyl.jcyl.es/portada.do"
+    adaptador: html
+    url: "https://bocyl.jcyl.es/boletin.do?fechaBoletin={d:%d/%m/%Y}"
+    documento: '(?P<id>BOCYL-D-{fecha}-\d+-\d+)\.do'
+    fecha_documento: "%d%m%Y"
+    seccion: "Oposiciones y Concursos"
+    solo_empleo: true
+
+  - id: dogc
+    nombre: "DOGC (Cataluña)"
+    ambito: autonomico
+    web: "https://dogc.gencat.cat/es/index.html?newLang=es_ES&language=es_ES"
+
+  - id: doe
+    nombre: "DOE (Extremadura)"
+    ambito: autonomico
+    web: "http://doe.juntaex.es/"
+
+  - id: dog
+    nombre: "DOG (Galicia)"
+    ambito: autonomico
+    web: "https://www.xunta.gal/diario-oficial-galicia/portalPublicoHome.do?lang=es"
+
+  - id: bor
+    nombre: "BOR (La Rioja)"
+    ambito: autonomico
+    web: "http://www.larioja.org/bor/es"
+
+  - id: bocm
+    nombre: "BOCM (Madrid)"
+    ambito: autonomico
+    web: "http://www.bocm.es/"
+
+  - id: borm
+    nombre: "BORM (Murcia)"
+    ambito: autonomico
+    web: "https://www.borm.es/#/home/"
+
+  - id: bon
+    nombre: "BON (Navarra)"
+    ambito: autonomico
+    web: "http://www.navarra.es/home_es/Actualidad/BON/"
+
+  - id: bopv
+    nombre: "BOPV (País Vasco)"
+    ambito: autonomico
+    web: "https://www.euskadi.eus/y22-bopv/es/bopv2/datos/Ultimo.shtml"
+
+  - id: dogv
+    nombre: "DOGV (Comunitat Valenciana)"
+    ambito: autonomico
+    web: "https://dogv.gva.es/es/inici"
+
+  - id: bocce
+    nombre: "BOCCE (Ceuta)"
+    ambito: autonomico
+    web: "http://www.ceuta.es/ceuta/documentos/"
+
+  - id: bome
+    nombre: "BOME (Melilla)"
+    ambito: autonomico
+    web: "https://bomemelilla.es/"
+
+  - id: bop-coruna
+    nombre: "BOP A Coruña"
+    ambito: provincial
+    web: "https://bop.dacoruna.gal/bopportal/"
+
+  - id: bop-albacete
+    nombre: "BOP Albacete"
+    ambito: provincial
+    web: "https://bop.dipualba.es/"
+
+  - id: bop-alicante
+    nombre: "BOP Alicante"
+    ambito: provincial
+    web: "http://sede.diputacionalicante.es/consultas-bop/"
+
+  - id: bop-almeria
+    nombre: "BOP Almería"
+    ambito: provincial
+    web: "http://www.dipalme.org/Servicios/cmsdipro/index.nsf/bop_view.xsp?p=dipalme"
+
+  - id: bop-alava
+    nombre: "BOP Araba/Álava"
+    ambito: provincial
+    web: "http://www.araba.eus/botha/Inicio/SGBO5001.aspx"
+
+  - id: bop-avila
+    nombre: "BOP Ávila"
+    ambito: provincial
+    web: "https://www.diputacionavila.es/boletin-oficial/"
+
+  - id: bop-badajoz
+    nombre: "BOP Badajoz"
+    ambito: provincial
+    web: "http://www.dip-badajoz.es/bop/"
+
+  - id: bop-barcelona
+    nombre: "BOP Barcelona"
+    ambito: provincial
+    web: "http://bop.diba.cat"
+
+  - id: bop-bizkaia
+    nombre: "BOP Bizkaia"
+    ambito: provincial
+    web: "https://www.bizkaia.eus/es/bob"
+
+  - id: bop-burgos
+    nombre: "BOP Burgos"
+    ambito: provincial
+    web: "http://bopbur.diputaciondeburgos.es/"
+
+  - id: bop-caceres
+    nombre: "BOP Cáceres"
+    ambito: provincial
+    web: "https://bop.dip-caceres.es/bop/index.html"
+
+  - id: bop-cadiz
+    nombre: "BOP Cádiz"
+    ambito: provincial
+    web: "http://www.bopcadiz.org"
+
+  - id: bop-castellon
+    nombre: "BOP Castellón"
+    ambito: provincial
+    web: "http://bop.dipcas.es/PortalBOP/boletin.do"
+
+  - id: bop-ciudadreal
+    nombre: "BOP Ciudad Real"
+    ambito: provincial
+    web: "https://bop.dipucr.es/"
+
+  - id: bop-cordoba
+    nombre: "BOP Córdoba"
+    ambito: provincial
+    web: "https://bop.dipucordoba.es/"
+    adaptador: html
+    url: "https://bop.dipucordoba.es/dia/{d:%d-%m-%Y}"
+    documento: '/visor-pdf/{fecha}/(?P<id>BOP-A-\d+-\d+)\.pdf'
+    fecha_documento: "%d-%m-%Y"
+
+  - id: bop-cuenca
+    nombre: "BOP Cuenca"
+    ambito: provincial
+    web: "https://www.dipucuenca.es/boletin-oficial-de-la-provincia"
+
+  - id: bop-gipuzkoa
+    nombre: "BOP Gipuzkoa"
+    ambito: provincial
+    web: "https://egoitza.gipuzkoa.eus/es/bog"
+
+  - id: bop-girona
+    nombre: "BOP Girona"
+    ambito: provincial
+    web: "http://www.ddgi.cat/"
+
+  - id: bop-granada
+    nombre: "BOP Granada"
+    ambito: provincial
+    web: "https://www.dipgra.es/bop/"
+
+  - id: bop-guadalajara
+    nombre: "BOP Guadalajara"
+    ambito: provincial
+    web: "http://boletin.dguadalajara.es/"
+
+  - id: bop-huelva
+    nombre: "BOP Huelva"
+    ambito: provincial
+    web: "https://sede.diphuelva.es/servicios/bop"
+
+  - id: bop-huesca
+    nombre: "BOP Huesca"
+    ambito: provincial
+    web: "http://bop.dphuesca.es/"
+
+  - id: bop-jaen
+    nombre: "BOP Jaén"
+    ambito: provincial
+    web: "http://bop.dipujaen.es/"
+
+  - id: bop-laspalmas
+    nombre: "BOP Las Palmas"
+    ambito: provincial
+    web: "http://www.boplaspalmas.com"
+
+  - id: bop-leon
+    nombre: "BOP León"
+    ambito: provincial
+    web: "https://bop.dipuleon.es/"
+
+  - id: bop-lleida
+    nombre: "BOP Lleida"
+    ambito: provincial
+    web: "https://ebop.diputaciolleida.cat/bop/"
+
+  - id: bop-lugo
+    nombre: "BOP Lugo"
+    ambito: provincial
+    web: "http://www.deputacionlugo.gal/boletin-oficial-da-provincia-de-lugo"
+
+  - id: bop-malaga
+    nombre: "BOP Málaga"
+    ambito: provincial
+    web: "http://www.bopmalaga.es/"
+
+  - id: bop-ourense
+    nombre: "BOP Ourense"
+    ambito: provincial
+    web: "https://bop.depourense.es/portal/"
+
+  - id: bop-palencia
+    nombre: "BOP Palencia"
+    ambito: provincial
+    web: "https://www.diputaciondepalencia.es/servicios/boletin-oficial-provincia"
+
+  - id: bop-pontevedra
+    nombre: "BOP Pontevedra"
+    ambito: provincial
+    web: "https://boppo.depo.gal/es"
+
+  - id: bop-salamanca
+    nombre: "BOP Salamanca"
+    ambito: provincial
+    web: "https://sede.diputaciondesalamanca.gob.es/BOP/"
+
+  - id: bop-tenerife
+    nombre: "BOP Santa Cruz de Tenerife"
+    ambito: provincial
+    web: "http://www.bopsantacruzdetenerife.es/"
+
+  - id: bop-segovia
+    nombre: "BOP Segovia"
+    ambito: provincial
+    web: "http://www.dipsegovia.es/bop"
+
+  - id: bop-sevilla
+    nombre: "BOP Sevilla"
+    ambito: provincial
+    web: "http://www.dipusevilla.es/bop/"
+
+  - id: bop-soria
+    nombre: "BOP Soria"
+    ambito: provincial
+    web: "http://bop.dipsoria.es/"
+
+  - id: bop-tarragona
+    nombre: "BOP Tarragona"
+    ambito: provincial
+    web: "http://www.diputaciodetarragona.cat/ebop/"
+
+  - id: bop-teruel
+    nombre: "BOP Teruel"
+    ambito: provincial
+    web: "http://www.dpteruel.es/boletines.htm"
+
+  - id: bop-toledo
+    nombre: "BOP Toledo"
+    ambito: provincial
+    web: "http://bop.diputoledo.es/webEbop/inicio.jsp"
+
+  - id: bop-valencia
+    nombre: "BOP Valencia"
+    ambito: provincial
+    web: "https://bop.dival.es/bop/drvisapi.dll"
+
+  - id: bop-valladolid
+    nombre: "BOP Valladolid"
+    ambito: provincial
+    web: "https://bop.sede.diputaciondevalladolid.es/"
+
+  - id: bop-zamora
+    nombre: "BOP Zamora"
+    ambito: provincial
+    web: "https://www.diputaciondezamora.es/opencms/servicios/BOP/bop/index.html"
+
+  - id: bop-zaragoza
+    nombre: "BOP Zaragoza"
+    ambito: provincial
+    web: "http://bop.dpz.es/BOPZ/"

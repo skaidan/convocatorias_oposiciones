@@ -1,0 +1,57 @@
+"""Lector genérico de RSS 2.0 y Atom."""
+from __future__ import annotations
+
+from datetime import date, datetime
+from email.utils import parsedate_to_datetime
+
+from bs4 import BeautifulSoup
+from lxml import etree
+
+from ..modelos import Anuncio
+
+
+def leer(cliente, fuente: dict, dia: date) -> list[Anuncio]:
+    contenido, _ = cliente.bytes(fuente["url"])
+    return analizar(contenido, fuente, dia)
+
+
+def _fecha(texto: str) -> date | None:
+    for lector in (parsedate_to_datetime, lambda t: datetime.fromisoformat(t.replace("Z", "+00:00"))):
+        try:
+            return lector(texto.strip()).date()
+        except (ValueError, TypeError):
+            pass
+    return None
+
+
+def analizar(contenido: bytes, fuente: dict, dia: date) -> list[Anuncio]:
+    raiz = etree.fromstring(contenido, etree.XMLParser(resolve_entities=False, no_network=True, recover=True))
+    if raiz is None:
+        raise ValueError("El RSS no es XML válido")
+    salida, sin_fecha = [], 0
+    for item in raiz.xpath("//*[local-name()='item' or local-name()='entry']"):
+        def campo(*nombres):
+            for n in nombres:
+                for nodo in item.xpath(f"./*[local-name()='{n}']"):
+                    valor = "".join(nodo.itertext()).strip() or nodo.get("href", "")
+                    if valor:
+                        return valor
+            return ""
+
+        fecha = _fecha(campo("pubDate", "published", "updated", "date"))
+        if fecha is None:
+            sin_fecha += 1
+            continue
+        if fecha != dia:
+            continue
+        enlace = campo("link")
+        titulo = campo("title")
+        detalle = BeautifulSoup(campo("description", "summary"), "lxml").get_text(" ", strip=True)
+        salida.append(Anuncio(
+            fuente=fuente["id"], id=campo("guid", "id") or enlace,
+            titulo=" ".join(f"{titulo}. {detalle}".split()) if detalle and detalle != titulo else titulo,
+            fecha=dia, url=enlace, url_texto=enlace,
+        ))
+    if sin_fecha:
+        raise ValueError(f"{sin_fecha} entradas del RSS sin fecha legible")
+    return salida

@@ -1,0 +1,72 @@
+"""Descargas: educadas (pausa entre peticiones), con reintentos y verificación TLS."""
+from __future__ import annotations
+
+import io
+import time
+
+import requests
+from bs4 import BeautifulSoup
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
+
+AGENTE = "convocatorias-oposiciones/0.1 (+https://github.com/skaidan/convocatorias_oposiciones)"
+
+
+class NoExiste(Exception):
+    """404: ese día no hay boletín, o todavía no se ha publicado."""
+
+
+class Cliente:
+    def __init__(self, pausa: float = 0.5, espera: float = 30):
+        self.pausa, self.espera, self._ultima = pausa, espera, 0.0
+        self.sesion = requests.Session()
+        self.sesion.headers["User-Agent"] = AGENTE
+        reintentos = Retry(total=3, backoff_factor=2, status_forcelist=(429, 500, 502, 503, 504))
+        for esquema in ("https://", "http://"):
+            self.sesion.mount(esquema, HTTPAdapter(max_retries=reintentos))
+
+    def bytes(self, url: str, acepta: str = "*/*") -> tuple[bytes, str]:
+        falta = self.pausa - (time.monotonic() - self._ultima)
+        if falta > 0:
+            time.sleep(falta)
+        try:
+            r = self.sesion.get(url, timeout=self.espera, headers={"Accept": acepta})
+        finally:
+            self._ultima = time.monotonic()
+        if r.status_code == 404:
+            raise NoExiste(url)
+        r.raise_for_status()
+        return r.content, r.headers.get("Content-Type", "")
+
+    def texto_documento(self, url: str) -> str:
+        """Texto plano de un documento PDF, XML del BOE o HTML."""
+        contenido, tipo = self.bytes(url)
+        return a_texto(contenido, tipo)
+
+
+def a_texto(contenido: bytes, tipo: str = "") -> str:
+    if contenido[:5] == b"%PDF-" or "pdf" in tipo:
+        from pypdf import PdfReader
+
+        texto = "\n".join(p.extract_text() or "" for p in PdfReader(io.BytesIO(contenido)).pages)
+        if len(texto.strip()) < 50:
+            raise ValueError("PDF sin texto (probablemente escaneado; necesita OCR)")
+        return texto
+    if contenido.lstrip()[:200].find(b"<documento") >= 0:
+        return texto_boe(contenido)
+    sopa = BeautifulSoup(contenido, "lxml")
+    for t in sopa(["script", "style", "nav", "header", "footer"]):
+        t.decompose()
+    return sopa.get_text("\n", strip=True)
+
+
+def texto_boe(contenido: bytes) -> str:
+    from lxml import etree
+
+    raiz = etree.fromstring(contenido, etree.XMLParser(resolve_entities=False, no_network=True))
+    lineas = [" ".join("".join(n.itertext()).split()) for n in raiz.iterfind("analisis/notas/nota")]
+    cuerpo = raiz.find("texto")
+    if cuerpo is None:
+        raise ValueError("XML del BOE sin <texto>")
+    lineas += [" ".join("".join(n.itertext()).split()) for n in cuerpo.iter("p")]
+    return "\n".join(x for x in lineas if x)

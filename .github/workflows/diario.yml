@@ -1,0 +1,44 @@
+name: Informe diario
+
+on:
+  schedule:
+    - cron: "17 10 * * *"   # 11:17 en invierno y 12:17 en verano, hora peninsular
+  workflow_dispatch:
+    inputs:
+      orden:
+        description: "informe: busca plazas. sondear: comprueba qué boletines pendientes responden"
+        type: choice
+        options: [informe, sondear]
+        default: informe
+
+permissions:
+  contents: write
+
+concurrency:
+  group: informe
+
+jobs:
+  informe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      ORDEN: ${{ inputs.orden || 'informe' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt pytest
+      - run: python -m pytest -q
+      - run: python -m convocatorias "$ORDEN"
+      - name: Mostrar el informe en la página de la ejecución
+        if: always() && env.ORDEN == 'informe'
+        run: cat "$(ls informes/*.md | tail -1)" >> "$GITHUB_STEP_SUMMARY"
+      - name: Guardar informe e histórico
+        if: always() && env.ORDEN == 'informe'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add datos informes
+          git diff --cached --quiet || (git commit -m "Informe $(date +%F)" && git push)
