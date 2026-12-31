@@ -842,3 +842,8 @@ def test_tablon_municipal(tmp_path):
     assert z.tipo == "convocatoria"
     vacia = ClienteFalso({m["url"]: b"<p>Mantenimiento</p>"})
     assert rastrear(vacia, m, h, hoy).errores
+
+
+def test_programador_cultural_no_es_informatica():
+    assert clasificar("Una plaza de Programador Cultural") is None and clasificar("Una plaza de Programador/a cultural") is None
+    assert clasificar("Una plaza de Programador")[0] == "alta" and clasificar("Una plaza de Programador/a de aplicaciones")[0] == "alta"

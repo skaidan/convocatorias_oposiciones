@@ -16,7 +16,7 @@ probarlo entero:
 python lanzar.py --sincronizar --fuente cido
 ```
 
-También mira las webs de empleo de tres ayuntamientos: Granada, Málaga y Almería. Ahí salen bolsas que pueden no llegar a los boletines que se leen.
+También mira las webs de empleo de tres ayuntamientos: Málaga, Almería y Granada (esta, solo desde tu ordenador: rechaza a GitHub). Ahí salen bolsas que pueden no llegar a los boletines que se leen.
 
 **El programa respeta el `robots.txt` de cada web**, el fichero donde se pide qué no deben leer los programas:
 

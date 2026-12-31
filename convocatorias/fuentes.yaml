@@ -465,6 +465,7 @@ fuentes:
     adaptador: tablon
     url: "https://www.granada.org/inet/personal.nsf/vwactivospub?OpenView&ExpandView&Count=200"
     enlace: '/personal\.nsf/[0-9a-f]{32}/(?P<id>[0-9a-f]{32})[!?]OpenDocument'
+    solo_local: true                             # rechaza a GitHub Actions (403)
     turnos: [libre]                              # la vista es «Procesos selectivos de acceso libre»
     solo_empleo: true
 
