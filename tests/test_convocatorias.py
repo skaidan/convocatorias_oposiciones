@@ -530,3 +530,9 @@ def test_bopv_busca_por_numero():
     assert len(bopv.leer(c, f, DIA)) == 1
     with pytest.raises(ValueError):
         bopv.leer(c, f, date(2026, 11, 30))
+
+
+def test_codificacion_sin_declarar():
+    from convocatorias.red import sopa_de
+    assert "Alcañiz" in sopa_de("<p>Hospital de Alcañiz, resolución</p>".encode("cp1252")).text
+    assert "Alcañiz" in sopa_de("<p>Hospital de Alcañiz, resolución</p>".encode() + b"\xf1").text

@@ -31,6 +31,8 @@ def _ficha(c: Convocatoria, nombres: dict[str, str]) -> str:
     dato("Publicado", f"{nombres[c.fuente]}, {c.fecha_publicacion}")
     dato("Organismo", _limpio(c.organismo))
     dato("Tipo", c.tipo)
+    if "abierta y permanente" in c.titulo.lower():
+        dato("Ojo", "es una convocatoria abierta y permanente; mira en sus bases si puedes apuntarte ya")
     dato("Plazas", "; ".join(f"{p.numero} × {_limpio(p.descripcion)}" for p in c.plazas) or f"no detectadas (coincide con «{_limpio(c.motivo)}»)")
     dato("Grupo", c.grupo)
     dato("Turno", ", ".join(c.turnos))

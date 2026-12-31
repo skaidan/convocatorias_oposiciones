@@ -3,9 +3,9 @@
 Busca cada día plazas públicas de informática en los boletines oficiales de España y
 genera un informe solo con lo que no había salido antes.
 
-**Cobertura actual: 11 de 63 boletines**: BOE, Andalucía, Canarias, Castilla y León, Comunitat Valenciana, Extremadura, Illes Balears,
-Alicante, Ávila, Córdoba y Soria. Además, el CIDO para Cataluña, que por ahora solo puede funcionar desde una conexión que él acepte
-(GitHub Actions no lo es).
+**Cobertura actual: 15 de 63 boletines**: BOE, Andalucía, Aragón, Canarias, Castilla-La Mancha, Castilla y León, Comunitat Valenciana,
+Extremadura, Illes Balears, Murcia, País Vasco, Alicante, Ávila, Córdoba y Soria. Además, el CIDO para Cataluña, sin probar todavía:
+no responde a GitHub Actions, así que solo se consulta al lanzarlo desde tu ordenador.
 El resto está catalogado y pendiente; cada informe lista lo que no ha consultado.
 El plan está en [ROADMAP.md](ROADMAP.md).
 
@@ -54,6 +54,7 @@ El flujo `.github/workflows/diario.yml` lo ejecuta a diario y guarda el resultad
 - El fin de plazo es una **estimación** con festivos nacionales. Compruébalo siempre en las bases.
 - El BOE no suele traer temario ni requisitos de las plazas locales: están en el boletín provincial o autonómico que se indica en «Bases completas en».
 - El RSS de Ávila solo trae el último boletín: si un día no se ejecuta, ese boletín se pierde.
+- Murcia se lee por RSS, que solo trae el último boletín: si un día no se ejecuta, el informe avisa de que ese día no se leyó.
 - La Comunitat Valenciana y Alicante necesitan un navegador invisible. Se usa Chrome o Edge si están instalados; si no, se descarga Chromium la primera vez.
 - Los PDF escaneados no se leen; aparecen como error en la tabla de cobertura.
 

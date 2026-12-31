@@ -82,11 +82,12 @@ class Cliente:
 
 
 def sopa_de(contenido: bytes) -> BeautifulSoup:
-    """Algunas webs declaran una codificación y usan otra: si es UTF-8 válido, es UTF-8."""
-    try:
-        return BeautifulSoup(contenido.decode("utf-8"), "lxml")
-    except UnicodeDecodeError:
-        return BeautifulSoup(contenido, "lxml")
+    """Algunas webs no declaran bien su codificación. En España es UTF-8 o, si no, la de Windows."""
+    texto = contenido.decode("utf-8", "replace")
+    malos = texto.count("\ufffd")
+    if malos and malos >= sum(x > "\x7f" for x in texto) - malos:
+        texto = contenido.decode("cp1252", "replace")
+    return BeautifulSoup(texto, "lxml")
 
 
 def a_texto(contenido: bytes, tipo: str = "") -> str:

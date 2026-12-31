@@ -22,7 +22,8 @@ class Resultado:
 
 
 def analizar(anuncio: Anuncio, texto: str, leido: bool = True) -> Convocatoria | None:
-    veredicto = clasificar(f"{anuncio.titulo}\n{anuncio.seccion}" if anuncio.fuente == "boe" else anuncio.titulo, texto)
+    contexto = f"{anuncio.titulo}\n{anuncio.seccion}" if anuncio.fuente == "boe" else anuncio.titulo
+    veredicto = clasificar(contexto, texto)
     if not veredicto:
         return None
     completo = f"{anuncio.titulo}\n{texto}"
@@ -36,7 +37,7 @@ def analizar(anuncio: Anuncio, texto: str, leido: bool = True) -> Convocatoria |
         clave=anuncio.clave, fuente=anuncio.fuente, titulo=anuncio.titulo, organismo=anuncio.organismo,
         fecha_publicacion=anuncio.fecha.isoformat(), url=anuncio.url, tipo=tipo,
         confianza=veredicto[0], motivo=veredicto[1],
-        docente=es_docente(f"{anuncio.titulo} {anuncio.seccion}"), texto_leido=leido,
+        docente=es_docente(contexto), texto_leido=leido,
         plazas=plazas, grupo=ex.grupo(completo), turnos=ex.turnos(propio),
         sistema=ex.sistema(propio), requisitos=ex.requisitos(texto),
         plazo=frase, fin_plazo_estimado=fin if tipo in ("convocatoria", "bolsa", "provision") else "",
