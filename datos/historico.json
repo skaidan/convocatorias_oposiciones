@@ -8,11 +8,16 @@
   "boja": "2026-12-31",
   "bop-alicante": "2026-12-31",
   "bop-avila": "2026-12-31",
+  "bop-castellon": "2026-12-31",
   "bop-cordoba": "2026-12-31",
   "bop-gipuzkoa": "2026-12-31",
+  "bop-girona": "2026-12-31",
   "bop-granada": "2026-12-31",
+  "bop-huelva": "2026-12-30",
+  "bop-laspalmas": "2026-12-31",
   "bop-sevilla": "2026-12-31",
   "bop-soria": "2026-12-31",
+  "bop-toledo": "2026-12-31",
   "bop-valencia": "2026-12-31",
   "bopv": "2026-12-31",
   "bor": "2026-12-31",
@@ -131,6 +136,16 @@
   "bop-gipuzkoa:2608494": {
    "titulo": "Aprobación de la oferta de empleo público de 2026.",
    "url": "https://egoitza.gipuzkoa.eus/gao-bog/castell/bog/2026/12/30/c2608494.htm",
+   "visto": "2026-12-31"
+  },
+  "bop-girona:2026-11469": {
+   "titulo": "Aprovació de les bases i la convocatòria del procés selectiu d'un/a tècnic/a mitjà/na d'Informàtica, per interinatge 3 a 6 mesos",
+   "url": "https://ssl4.ddgi.cat/bopV1/pdf/2026/251/2026251011469.pdf",
+   "visto": "2026-12-31"
+  },
+  "bop-girona:2026-11485": {
+   "titulo": "Aprovació de les bases reguladores i la convocatòria del procés selectiu per a la provisió d'una plaça, en règim laboral fix, de tècnic/a de grau mitjà de desenvolupament (A2) derivada de l'oferta pública del 2023",
+   "url": "https://ssl4.ddgi.cat/bopV1/pdf/2026/250/2026250011485.pdf",
    "visto": "2026-12-31"
   },
   "bop-granada:BOP-GRA-2026-250005": {
