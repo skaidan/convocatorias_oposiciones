@@ -715,6 +715,7 @@ def test_guarda_muestra(tmp_path, monkeypatch):
         self.primera = self.primera or b'{"data": []}'
         return self.primera, ""
     monkeypatch.setattr(red.Cliente, "bytes", baja)
+    monkeypatch.delenv("GITHUB_ACTIONS", raising=False)          # allí se salta las fuentes solo_local
     cli.main(["--fuente", "cido", "--datos", str(tmp_path / "d"), "--informes", str(tmp_path / "i")])
     assert (tmp_path / "d/muestras/cido.txt").read_bytes().startswith(b'{"data"')
 
@@ -755,3 +756,9 @@ def test_perfil(tmp_path):
     md = componer([r], [], datetime(2026, 12, 31, 9), perfil)
     assert "Podrían encajar contigo (1)" in md and md.index("### [Plaza 3") < md.index("### [Plaza 1")
     assert "Podrían" not in componer([r], [], datetime(2026, 12, 31, 9), {})
+
+
+def test_plazo_en_dias_naturales():
+    t = "deberán solicitarlo mediante instancia, en el plazo de veinte días naturales contados a partir del siguiente al de la fecha de la publicación de esta convocatoria en el «Boletín Oficial del Estado», y se dirigirán al Sr. Rector."
+    from convocatorias.extraccion import plazo
+    assert plazo(t, date(2026, 12, 28), "boe")[1] == "2027-01-18"      # el 17 es domingo
