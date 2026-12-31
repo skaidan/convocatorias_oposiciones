@@ -10,10 +10,25 @@
   "doe": "2026-12-31"
  },
  "vistas": {
+  "bocyl:BOCYL-D-29122026-249-12": {
+   "titulo": "ACUERDO 169/2026, de 23 de diciembre, de la Junta de Castilla y León, por el que se aprueba la oferta de empleo público de la Administración de la Comunidad de Castilla y León para el año 2026.",
+   "url": "https://bocyl.jcyl.es/html/2026/12/29/html/BOCYL-D-29122026-249-12.do",
+   "visto": "2026-12-30"
+  },
+  "bocyl:BOCYL-D-29122026-249-21": {
+   "titulo": "RESOLUCIÓN de 23 de diciembre de 2026, del Rectorado de la Universidad de Valladolid, por la que se convoca concurso-oposición interno para la provisión de plazas transformadas, de diversas categorías laborales pertenecientes a los grupos I y III de la plantilla de personal técnico, de gestión y de administración y servicios laboral de la Universidad de Valladolid.",
+   "url": "https://bocyl.jcyl.es/html/2026/12/29/html/BOCYL-D-29122026-249-21.do",
+   "visto": "2026-12-30"
+  },
   "bocyl:BOCYL-D-30122026-250-11": {
    "titulo": "RESOLUCIÓN de 16 de diciembre de 2026, de la Secretaría General de la Consejería de Movilidad, Transformación Digital e Inteligencia Artificial, por la que se aprueba la relación definitiva de admitidos y excluidos del proceso selectivo para el ingreso, por el sistema de acceso por promoción interna, en la categoría profesional de Técnico/a de Soporte Informático de la Administración de la Comunidad de Castilla y León, convocado por Resolución de 24 de noviembre de 2025, de la Viceconsejería de Administraciones Públicas y Atención al Ciudadano.",
    "url": "https://bocyl.jcyl.es/html/2026/12/30/html/BOCYL-D-30122026-250-11.do",
    "visto": "2026-12-31"
+  },
+  "boe:BOE-A-2026-27453": {
+   "titulo": "Resolución de 16 de diciembre de 2026, de la Universidad de Oviedo, por la que se convoca proceso selectivo para la provisión, por el sistema general de acceso libre, de plaza de personal laboral de la categoría de Programador.",
+   "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-27453",
+   "visto": "2026-12-30"
   },
   "boe:BOE-A-2026-27559": {
    "titulo": "Resolución de 21 de diciembre de 2026, de la Presidencia de la Agencia Estatal de Administración Tributaria, por la que se convoca proceso selectivo para ingreso, por el sistema general de acceso libre y promoción interna, en el Cuerpo Ejecutivo del Servicio de Vigilancia Aduanera, especialidades de Investigación, Navegación, Propulsión y Comunicaciones.",
@@ -29,6 +44,11 @@
    "titulo": "Resolución de 21 de diciembre de 2026, de la Presidencia del Tribunal de Cuentas, por la que se convocan pruebas selectivas, por el sistema de concurso-oposición, para provisión de plazas de personal laboral fijo, por promoción interna, en la categoría profesional de Titulado/a Medio/a de Gestión y Servicios Comunes.",
    "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-27573",
    "visto": "2026-12-31"
+  },
+  "bop-cordoba:BOP-A-2026-4447": {
+   "titulo": "Aprobación de la Oferta de Empleo Público del año 2026",
+   "url": "https://bop.dipucordoba.es/visor-pdf/29-12-2026/BOP-A-2026-4447.pdf",
+   "visto": "2026-12-30"
   },
   "bop-cordoba:BOP-A-2026-4626": {
    "titulo": "Aprobación definitiva del Presupuesto General para el ejercicio 2027",
