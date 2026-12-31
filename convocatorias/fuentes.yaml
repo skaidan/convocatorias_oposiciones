@@ -323,7 +323,7 @@ fuentes:
     web: "http://bop.dipsoria.es/"
     adaptador: html
     url: "http://bop.dipsoria.es/index.php/mod.boloficial/mem.listadodia/fecha.{d:%d-%m-%Y}"
-    pasos: ['mem\.detalle/id\.\d+']
+    pasos: ['mod\.boloficial/mem\.detalle/id\.\d+']
     documento: 'documentos_(?P<id>\d+\w?)_[0-9a-f]+%232E%23pdf'
     organismo_en: parrafo
     fecha_en_pagina: true

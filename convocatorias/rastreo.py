@@ -77,7 +77,8 @@ def rastrear(cliente, fuente: dict, historico: Historico, hoy: date) -> Resultad
         if seguido:
             completo_hasta = dia
     if completo_hasta:
-        historico.leido_hasta[fuente["id"]] = completo_hasta.isoformat()
+        previo = historico.leido_hasta.get(fuente["id"], "")
+        historico.leido_hasta[fuente["id"]] = max(previo, completo_hasta.isoformat())
     elif fuente["id"] not in historico.leido_hasta:
         historico.leido_hasta[fuente["id"]] = r.dias[0].isoformat()
     return r

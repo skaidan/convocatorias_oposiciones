@@ -10,6 +10,9 @@ on:
         type: choice
         options: [informe, sondear]
         default: informe
+      fecha:
+        description: "solo para informe: día de referencia AAAA-MM-DD (vacío = hoy)"
+        default: ""
 
 permissions:
   contents: write
@@ -24,6 +27,7 @@ jobs:
     env:
       TZ: Europe/Madrid
       ORDEN: ${{ inputs.orden || 'informe' }}
+      FECHA: ${{ inputs.fecha }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -32,7 +36,7 @@ jobs:
           cache: pip
       - run: pip install -r requirements.txt pytest
       - run: python -m pytest -q
-      - run: python -m convocatorias "$ORDEN"
+      - run: python -m convocatorias "$ORDEN" ${FECHA:+--fecha "$FECHA"}
       - name: Mostrar el informe en la página de la ejecución
         if: always() && env.ORDEN == 'informe'
         run: cat "$(ls informes/*.md | tail -1)" >> "$GITHUB_STEP_SUMMARY"

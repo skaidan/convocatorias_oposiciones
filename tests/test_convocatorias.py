@@ -174,6 +174,13 @@ def test_recupera_dias_tras_un_fallo(tmp_path):
     assert h.dias_a_leer("boe", date(2027, 1, 3))[0] == date(2026, 12, 29)
 
 
+def test_repasar_un_dia_pasado_no_retrocede(tmp_path):
+    h = Historico(tmp_path / "h.json")
+    h.leido_hasta["boe"] = "2027-01-05"
+    rastrear(ClienteFalso(paginas(SOCIAL)), FUENTES["boe"], h, DIA)
+    assert h.leido_hasta["boe"] == "2027-01-05"
+
+
 def test_documento_ilegible_se_reintenta(tmp_path):
     h, p = Historico(tmp_path / "h.json"), paginas(INFORMATICO)
     p["https://www.boe.es/diario_boe/xml.php?id=BOE-A-2026-27577"] = OSError("corte")
@@ -302,7 +309,7 @@ def test_soria():
     dia = "http://bop.dipsoria.es/index.php/mod.boloficial/mem.listadodia/fecha.30-12-2026"
     detalle = "http://bop.dipsoria.es/index.php/mod.boloficial/mem.detalle/id.56399/relcategoria.210"
     doc = "http://bop.dipsoria.es/index.php/mod.documentos/mem.descargar/fichero.documentos_%s%%232E%%23pdf"
-    listado = '<a href="/index.php/mod.menus/mem.detalle/idmenu.147">Último</a><h3><a href="/index.php/mod.boloficial/mem.detalle/id.56399/relcategoria.210">BOP 148</a></h3>'
+    listado = '<a href="/index.php/mod.formularios/mem.detalle/id.4">Contacto</a><a href="/index.php/mod.menus/mem.detalle/idmenu.147">Último</a><h3><a href="/index.php/mod.boloficial/mem.detalle/id.56399/relcategoria.210">BOP 148</a></h3>'
     sumario = f"""<h2>BOP 148</h2><p>Miércoles, 30 de diciembre de 2026</p><a href="{doc % 'BOPSoria_148_ea8f2ae2'}">Completo</a>
     <p>II. ADMINISTRACIÓN LOCAL</p><p>- AYUNTAMIENTOS</p><p>- BOROBIA</p><p>- Ordenanza agua</p><a href="{doc % '2614_fb445f48'}">x</a>
     <p>- Bolsa de empleo</p><a href="{doc % '2627b_899e8ee0'}">x</a>"""
