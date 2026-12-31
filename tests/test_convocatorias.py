@@ -400,10 +400,17 @@ def test_cido(tmp_path):
     fila = {"type": "oposicions", "id": "123", "attributes": {
         "titol": "2 places de Tècnic/a auxiliar d'informàtica", "institucioDesenvolupat": "Ajuntament de Reus", "maxDataPublicacioDocument": "2026-12-30",
         "borsaTreball": False, "dataFinalitzacio": "2027-01-20", "titulacioRequerida": "CFGS informàtica", "altresRequisits": None, "numPlaces": 2,
-        "grupTitulacio": "C1 - Tècnic", "sistemaSeleccio": "Concurs oposició", "urlCido": "https://cido.diba.cat/oposicions/123"}}
+        "grupTitulacio": "C1 - Batxillerat", "idEstat": 2, "estat": "Pendent de termini", "observacionsTermini": "20 dies hàbils", "sistemaSeleccio": "Concurs oposició", "urlCido": "https://cido.diba.cat/oposicions/123"}}
     posterior = {"id": "1", "attributes": {"titol": "Informàtic/a", "maxDataPublicacioDocument": "2026-12-31"}}
     c = ClienteFalso({cido.URL.format("2026-12-30"): json.dumps({"data": [fila, posterior]}).encode(), cido.URL.format("2026-12-29"): b'{"data": []}'})
-    [r] = rastrear(c, FUENTES["cido"], Historico(tmp_path / "h"), DIA).nuevas
+    h = Historico(tmp_path / "h")
+    [r] = rastrear(c, FUENTES["cido"], h, DIA).nuevas
+    assert r.plazo == "Pendent de termini. 20 dies hàbils" and r.tipo == "convocatoria"
+    for estado, tipo in ((3, "convocatoria"), (4, "tramite")):       # abre el plazo y luego se cierra: avisa las dos veces
+        fila["attributes"].update(idEstat=estado, maxDataPublicacioDocument="2026-12-31")
+        c.paginas[cido.URL.format("2026-12-31")] = json.dumps({"data": [fila]}).encode()
+        [n] = rastrear(c, FUENTES["cido"], h, date(2026, 12, 31)).nuevas
+        assert n.tipo == tipo and bool(n.fin_plazo_estimado) == (estado == 3)
     assert (r.confianza, r.organismo, r.grupo, r.fin_plazo_estimado) == ("alta", "Ajuntament de Reus", "C1", "2027-01-20")
     assert r.sistema == "concurso-oposición" and r.requisitos == ["CFGS informàtica"]
     assert [(p.numero, p.descripcion) for p in r.plazas] == [(2, "Tècnic/a auxiliar d'informàtica")]
@@ -710,3 +717,9 @@ def test_guarda_muestra(tmp_path, monkeypatch):
     monkeypatch.setattr(red.Cliente, "bytes", baja)
     cli.main(["--fuente", "cido", "--datos", str(tmp_path / "d"), "--informes", str(tmp_path / "i")])
     assert (tmp_path / "d/muestras/cido.txt").read_bytes().startswith(b'{"data"')
+
+
+def test_catalan_informatiques():
+    assert clasificar("1 plaça de Tècnic especialista en aplicacions informàtiques")[0] == "alta"
+    assert clasificar("1 plaça d'Informàtic")[0] == "alta"
+    assert clasificar("Auxiliar administratiu", "Bases de la convocatòria. Coneixement de les eines i mitjans informàtics.") is None

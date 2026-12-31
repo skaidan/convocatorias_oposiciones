@@ -15,6 +15,10 @@ from ..modelos import Anuncio, Plaza
 URL = ("https://api.diba.cat/dadesobertes/cido/v1/oposicions"
        "?filter%5BmaxDataPublicacioDocument%5D%5BGE%5D={}&page%5Blimit%5D=2000")
 
+# 2 "Pendent de termini", 3 "Termini obert"; estos otros ya no admiten solicitudes
+CERRADOS = {4: "Termini tancat", 5: "Procés no vigent", 6: "Resolt"}
+SISTEMAS = {2: "concurso", 4: "concurso-oposición", 6: "oposición"}
+
 
 def leer(cliente, fuente: dict, dia: date) -> list[Anuncio]:
     contenido, _ = cliente.bytes(URL.format(dia), acepta="application/vnd.api+json, application/json")
@@ -37,7 +41,9 @@ def analizar(contenido: bytes, fuente: str, dia: date) -> list[Anuncio]:
             continue
         def v(nombre):
             return " ".join(str(c.get(nombre) or "").split())
-        plazas = c.get("numPlaces")
+        plazas, cerrado = c.get("numPlaces"), c.get("idEstat") in CERRADOS
+        plazo = ". ".join(x for x in (v("estat"), v("observacionsTermini")) if x)
+        requisitos = [v(x) for x in ("titulacioRequerida", "altresRequisits") if v(x)]
         lineas = [
             f"Convocatòria: {v('titol')}.",
             v("borsaTreball").lower() in ("true", "1", "sí", "si") and "Borsa de treball.",
@@ -46,11 +52,15 @@ def analizar(contenido: bytes, fuente: str, dia: date) -> list[Anuncio]:
             v("tipusPersonal"), v("altresRequisitis") or v("altresRequisits"), v("observacions"),
         ]
         salida.append(Anuncio(
-            fuente=fuente, id=str(c["id"]), titulo=v("titol"), fecha=dia,
+            fuente=fuente,
+            id=f"{c['id']}-{'cerrado' if cerrado else c.get('idEstat')}",      # así avisa otra vez cuando abre el plazo
+            titulo=v("titol"), fecha=dia,
             url=v("urlCido") or v("urlWeb"), organismo=v("institucioDesenvolupat"),
             texto="\n".join(x for x in lineas if x),
             datos={"plazas": [Plaza(re.sub(r"^\d+ pla(?:ça|ces) (?:de |d')", "", v("titol")), plazas)] if plazas else [],
-                   "fin_plazo_estimado": v("dataFinalitzacio")[:10], "turnos": ["libre"],
-                   "requisitos": [v("titulacioRequerida")] if v("titulacioRequerida") else []},
+                   "tipo": "tramite" if cerrado else "", "plazo": plazo, "grupo": v("grupTitulacio").split(" ")[0],
+                   "sistema": SISTEMAS.get(c.get("idSistemaSeleccio"), ""),
+                   "fin_plazo_estimado": "" if cerrado else v("dataFinalitzacio")[:10], "turnos": ["libre"],
+                   "requisitos": requisitos},
         ))
     return salida

@@ -26,7 +26,7 @@ Tres boletines más para probar los lectores genéricos de HTML y RSS.
 - [ ] Ejecutar `python lanzar.py sondear` desde una conexión en España y comparar
 - [x] BOCYL (datos abiertos, texto completo), DOGV (solo títulos), BOC (Canarias), DOE, BOJA, BOA, BORM, BOPV
 - [ ] **BOIB y DOCM: necesitan permiso o una vía oficial.** Los lectores funcionan, pero su robots.txt pide que los programas no los lean. Castilla-La Mancha: preguntar en datosabiertos@jccm.es. Baleares tiene un trámite de reutilización: https://www.caib.es/sites/opendatacaib/es/solicitud_de_datos/
-- [ ] Cataluña: lector del CIDO ajustado a una respuesta real de su API (31/12/2026), falta la prueba completa desde España. Ni el CIDO ni el DOGC responden desde GitHub Actions
+- [ ] Cataluña: lector del CIDO comprobado con 30 procesos reales de su API (31/12/2026), falta lanzar el programa completo desde España. Ni el CIDO ni el DOGC responden desde GitHub Actions
 - [ ] **BOCM (Madrid) y DOG (Galicia): necesitan actuación manual.** Sus webs no cargan desde el entorno de desarrollo, así que no se ha podido ver su formato. Hace falta que alguien abra el sumario de un día de cada una, lo guarde como página web y lo aporte para programar el lector
 - [ ] Uniprovinciales, porque cubren también sus municipios: BOPA, BOC (Cantabria), BOR, BON
 - [ ] BOR (La Rioja): su web responde a GitHub Actions con un control antibots y no ofrece RSS ni datos abiertos conocidos. No se intenta esquivar; buscar otra vía oficial

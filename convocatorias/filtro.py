@@ -21,7 +21,7 @@ def normalizar(texto: str) -> str:
 
 # Castellano, catalán/valenciano, gallego y euskera (ya sin tildes)
 AREA = (
-    r"(?:informati[ck]\w*|ciberseguri\w+|cibersegureta\w+|segurtasun informatiko\w*"
+    r"(?:informati[ckq]\w*|ciberseguri\w+|cibersegureta\w+|segurtasun informatiko\w*"
     r"|tecnolog\w+ (?:de|da) (?:la )?informaci\w*|tecnoloxi\w+ da informacion"
     r"|informazio(?:aren)?[ -](?:sistem|teknologi)\w+"
     r"|sistem\w+ (?:de|d')\s?(?:la )?informaci\w*|sistem\w+ e tecnolox\w+"
@@ -36,7 +36,7 @@ CARGO = (
 )
 PUESTO = re.compile(
     rf"(?:{CARGO}[^.;:\n]{{0,60}}?{AREA}"
-    r"|\binformatic[oa]s?(?:/[oa]s?)?\b(?= *(?:[,.;)]|$|municipal|\())"
+    r"|\binformati(?:c[oa]?s?(?:/[oa]s?)?|ques)\b(?= *(?:[,.;)]|$|municipal|\())"
     r"|\bprogramador\w*|\banalista\w*[ -](?:programador|de sistemas|de aplicaciones|funcional)\w*"
     r"|\bdesarrollador\w*|\badministrador\w* de (?:sistemas|redes|bases de datos)"
     r"|\btecnic\w*(?:/\w+)? (?:de|en) (?:sistemas|redes)\b)"
@@ -47,14 +47,14 @@ CONTEXTO = re.compile(
 )
 # Menciones de informática que no describen un puesto
 RUIDO = re.compile(
-    r"(?:medios|mitjans|equipos|recursos|programas|herramientas) informatic\w+"
-    r"|(?:mediante|traves de|en|por|la|una) (?:la |una |el )?(?:aplicacion|soporte|sistema|programa) informatic\w+"
+    r"(?:medios|mitjans|equipos|recursos|programas|herramientas) informati[cq]\w+"
+    r"|(?:mediante|traves de|en|por|la|una) (?:la |una |el )?(?:aplicacion|soporte|sistema|programa) informati[cq]\w+"
     # Nombres de organismos: "Consejería de Movilidad, Transformación Digital e Inteligencia Artificial"
     r"|\b(?:consejeria|conselleria|consellaria|ministerio|departament\w*|direccion general|direccio general|agencia)\b"
     r"[^.;\n]{0,70}?(?:transformacio\w* digital\w*|tecnologias de la informacion|informatica)"
     r"(?: [ey] (?:de )?(?:la )?(?:inteligencia artificial|funcion publica|telecomunicaciones|comunicaciones))?"
     r"|empresa (?:provincial|municipal|publica) de informatica"
-    r"|conocimientos (?:basicos )?de informatica|informatica basica|tratamiento informatic\w+"
+    r"|conocimientos (?:basicos )?de informatica|informatica basica|tratamiento informati[cq]\w+"
 )
 CORTE_TEMARIO = re.compile(r"\n\s*(?:anexo[^\n]{0,40}\n?[^\n]{0,20})?(?:temario|temari|programa)\b[^\n]{0,60}\n")
 DOCENTE = re.compile(r"profesor|professor|catedratic|docente|titulares? de universidad|profesorado")
