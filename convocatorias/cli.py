@@ -40,6 +40,7 @@ def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="convocatorias", description="Plazas públicas de informática en España")
     p.add_argument("orden", nargs="?", default="informe", choices=("informe", "fuentes", "sondear"))
     p.add_argument("--fecha", type=date.fromisoformat, help="día de referencia, AAAA-MM-DD (por defecto, hoy)")
+    p.add_argument("--desde", type=date.fromisoformat, help="relee desde este día hasta el de referencia, AAAA-MM-DD")
     p.add_argument("--fuente", action="append", help="limita a esta fuente; se puede repetir")
     p.add_argument("--datos", type=Path, default=Path("datos"))
     p.add_argument("--informes", type=Path, default=Path("informes"))
@@ -69,13 +70,15 @@ def main(argv: list[str] | None = None) -> int:
 
     ahora = datetime.now(ZoneInfo("Europe/Madrid"))
     hoy = a.fecha or ahora.date()
+    if a.desde and a.desde > hoy:
+        p.error("--desde es posterior al día de referencia")
     historico = Historico(a.datos / "historico.json")
     resultados = []
     try:
         for f in activas:
             print(f"Leyendo {f['nombre']}...", flush=True)
             cliente.primera = b""
-            resultados.append(rastrear(cliente, f, historico, hoy))
+            resultados.append(rastrear(cliente, f, historico, hoy, a.desde))
             if f.get("guardar_muestra") and cliente.primera and not a.no_guardar:
                 ruta = a.datos / "muestras" / f"{f['id']}.txt"
                 ruta.parent.mkdir(parents=True, exist_ok=True)

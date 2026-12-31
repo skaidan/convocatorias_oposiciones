@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
-from datetime import date
+from datetime import date, timedelta
 from urllib.parse import urljoin
 
 from . import extraccion as ex
@@ -68,8 +68,9 @@ def _texto(cliente, fuente: dict, a: Anuncio) -> str:
     return cliente.texto_documento(url)
 
 
-def rastrear(cliente, fuente: dict, historico: Historico, hoy: date) -> Resultado:
-    r = Resultado(fuente, historico.dias_a_leer(fuente["id"], hoy))
+def rastrear(cliente, fuente: dict, historico: Historico, hoy: date, desde: date | None = None) -> Resultado:
+    dias = [desde + timedelta(i) for i in range((hoy - desde).days + 1)] if desde else historico.dias_a_leer(fuente["id"], hoy)
+    r = Resultado(fuente, dias)
     leer = ADAPTADORES[fuente["adaptador"]]
     if fuente["adaptador"] == "tablon":          # no va por días: es la lista de lo que hay ahora
         r.dias = [hoy]

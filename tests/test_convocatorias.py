@@ -847,3 +847,13 @@ def test_tablon_municipal(tmp_path):
 def test_programador_cultural_no_es_informatica():
     assert clasificar("Una plaza de Programador Cultural") is None and clasificar("Una plaza de Programador/a cultural") is None
     assert clasificar("Una plaza de Programador")[0] == "alta" and clasificar("Una plaza de Programador/a de aplicaciones")[0] == "alta"
+
+
+def test_releer_un_periodo(tmp_path):
+    from convocatorias.historico import Historico
+    from convocatorias.rastreo import rastrear
+    h = Historico(tmp_path / "h.json")
+    h.leido_hasta["boe"] = "2026-12-31"
+    r = rastrear(ClienteFalso(paginas(INFORMATICO)), FUENTES["boe"], h, DIA, date(2026, 12, 21))
+    assert (r.dias[0], r.dias[-1], len(r.dias)) == (date(2026, 12, 21), DIA, 10) and len(r.nuevas) == 1
+    assert h.leido_hasta["boe"] == "2026-12-31"       # releer atrás no retrocede la marca

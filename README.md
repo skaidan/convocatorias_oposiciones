@@ -42,6 +42,7 @@ La primera vez crea un entorno en `.venv` e instala las dependencias. En algunos
 ```bash
 python lanzar.py --sincronizar         # comparte el histórico entre máquinas
 python lanzar.py --fecha 2026-12-30    # otro día de referencia
+python lanzar.py --desde 2026-12-01 --fuente boe   # relee un periodo
 python lanzar.py --fuente boe          # una sola fuente
 python lanzar.py fuentes               # lista de boletines y su estado
 python lanzar.py sondear               # qué boletines pendientes responden
