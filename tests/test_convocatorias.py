@@ -331,3 +331,27 @@ def test_que_anuncios_se_abren(titulo, empleo):
 
 def test_transformacion_digital_alcoy():
     assert clasificar("CONVOCATORIA TÉCNICO/A DE TRANSFORMACIÓN DIGITAL")[0] == "alta"
+
+
+# --- Defectos vistos con las bases reales de Oviedo y Valladolid ----------------------------
+def test_temario_no_arrastra_tribunal_ni_otra_categoria():
+    otra = "\n".join(f"{i}. Mantenimiento de instalaciones de fontanería número {i}." for i in range(1, 9))
+    tic = "\n".join(f"{i}. Administración de redes y bases de datos, parte {i}." for i in range(1, 7))
+    tribunal = "\n".join(f"{i}.º Don Nombre Apellido Apellido." for i in range(1, 5))
+    temas = ex.temario(f"ANEXO II\nTemario\n{otra} CATEGORÍA: TITULADO SUPERIOR TIC\n{tic} ANEXO V Comisión Calificadora\n{tribunal}")
+    assert len(temas) == 6 and all("redes" in t for t in temas)
+    assert "ANEXO" not in temas[-1] and not any("Don" in t for t in temas)
+
+
+def test_plazo_en_medio_de_un_texto_largo():
+    t = ("El cumplimiento se referirá al último día del plazo de presentación de solicitudes y mantenerse hasta la firma. 4. Solicitudes. "
+         "Quienes deseen participar lo solicitarán mediante instancia. El plazo de presentación será de veinte días naturales, a partir del "
+         "siguiente al de la publicación en el «Boletín Oficial del Estado». Los excluidos dispondrán de un plazo de diez días hábiles para subsanar.")
+    frase, fin = ex.plazo(t, date(2026, 12, 29), "boe")
+    assert frase.startswith("plazo de presentación será de veinte días naturales") and fin == "2027-01-18"
+    assert ex.plazo("Dispondrán de un plazo de diez días hábiles para presentar solicitud de subsanación.", DIA, "boe") == ("", "")
+
+
+def test_plazo_bocyl():
+    t = "Dirigirán sus solicitudes dentro del plazo de veinte días hábiles, contados a partir del siguiente al de la publicación en el BOCYL de la presente."
+    assert ex.plazo(t, DIA, "bocyl")[1] == "2027-01-29"

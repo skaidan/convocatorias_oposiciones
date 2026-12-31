@@ -81,10 +81,10 @@ def requisitos(texto: str) -> list[str]:
     """Frases sobre la titulación exigida (lo que de verdad discrimina)."""
     plano = re.sub(r"[ \t]*\n(?=[a-záéíóúñ(])", " ", texto)   # une líneas partidas de PDF
     salida = []
-    for frase in re.split(r"\n|(?<=[a-z)])\. (?=[A-ZÁÉÍÓÚ])", plano):
+    for frase in re.split(r"\n|(?<=[a-z)])\. (?=[A-ZÁÉÍÓÚ])|(?<=[.;:]) (?=[a-zñ]\) )", plano):
         f = normalizar(frase)
         if re.search(r"(?:posesion|poseer|estar en|titulacion exigida|titulacio|disponer).{0,80}(?:titul|grado|tecnico|bachill)", f):
-            limpia = " ".join(frase.split())[:500]
+            limpia = " ".join(frase.split())[:400]
             if limpia not in salida:
                 salida.append(limpia)
     return salida[:3]
@@ -124,25 +124,23 @@ def fin_de_plazo(publicado: date, dias: int, unidad: str) -> date:
 
 def plazo(texto: str, publicado: date, fuente: str) -> tuple[str, str]:
     """(frase del plazo, fecha límite estimada o ''). Solo estima si está claro."""
-    plano = re.sub(r"[ \t]*\n(?=[a-záéíóúñ(\d])", " ", texto)
-    for m in re.finditer(r"[^\n]*\bplazo\b[^\n]*", plano, re.I):
-        frase = " ".join(m[0].split())
-        n = normalizar(frase)
-        if not re.search(r"solicitud|instancia|presentacion", n):
+    plano = " ".join(texto.split())
+    n = normalizar(plano)
+    for d in re.finditer(rf"\b{_NUM}\)?,? (?:\(\w+\) )?dias (habiles|naturales)?", n):
+        i = n.rfind("plazo", max(0, d.start() - 200), d.start())
+        fin = re.search(r"[.;](?: |$)", n[d.end():])
+        fin = min(d.end() + (fin.start() if fin else 300), d.end() + 300)
+        if i < 0 or not re.search(r"solicitud|instancia|presentacion|participar", n[max(0, i - 200):fin]):
             continue
-        d = re.search(rf"\b{_NUM}\)? (?:\(\d+\) )?dias (habiles|naturales)?", n)
-        if not d:
+        if re.search(r"subsana|alegacion|reclamacion|recurso|exclui", n[max(0, i - 60):fin]):
             continue
-        i = n.find("plazo")
-        corta = frase[i:i + 350]
         # Sin apellido, los días son hábiles (art. 30.2 de la Ley 39/2015)
         unidad = d[2] or "habiles"
-        resto = n[d.end():]
+        resto = n[d.end():fin]
         en_boe = "boletin oficial del estado" in resto or re.search(r"\bboe\b", resto)
-        empieza_aqui = en_boe if fuente == "boe" else not en_boe and "publicacion" in resto and "boletin" in resto
-        if not empieza_aqui:
-            return corta, ""
-        return corta, fin_de_plazo(publicado, numero(d[1]), unidad).isoformat()
+        empieza_aqui = en_boe if fuente == "boe" else not en_boe and "publicacion" in resto and re.search(r"boletin|bocyl|\bdoe\b|boib|\bboc\b|\bbop\b", resto)
+        limite = fin_de_plazo(publicado, numero(d[1]), unidad).isoformat() if empieza_aqui else ""
+        return plano[i:fin], limite
     return "", ""
 
 
@@ -157,5 +155,22 @@ def temario(texto: str) -> list[str]:
     m = re.search(r"\b(?:temario|temari|programa)\b(?=[^\n]{0,200}\n\s*(?:tema )?1\s*[.:)\-–])", n)
     if not m:
         return []
-    temas = re.findall(r"^\s*(?:tema\s*)?(\d{1,3})\s*[.:)\-–]+\s*(.{8,600})$", plano[m.start():], re.I | re.M)
-    return [f"{num}. {' '.join(t.split())}" for num, t in temas] if len(temas) >= 5 else []
+    temas = re.findall(r"^\s*(?:tema\s*)?(\d{1,3})\s*[.:)\-–]+\s*(.{8,1500})$", plano[m.start():], re.I | re.M)
+    return elegir_temario([(int(num), " ".join(t.split())) for num, t in temas])
+
+
+def elegir_temario(temas: list[tuple[int, str]]) -> list[str]:
+    """Si la numeración vuelve a empezar, es el temario de otra plaza (o el tribunal):
+    se queda con el bloque que más habla de informática."""
+    bloques: list[list[tuple[int, str]]] = []
+    for num, t in temas:
+        t = re.split(r"\s(?=ANEXO\b|CATEGOR[ÍI]A:)", t)[0]
+        if not bloques or num <= bloques[-1][-1][0]:
+            bloques.append([])
+        bloques[-1].append((num, t))
+    bloques = [b for b in bloques if len(b) >= 5]
+    if not bloques:
+        return []
+    tecnico = re.compile(r"informati|software|\bredes\b|bases? de datos|sistemas operativos|programacion|servidor|ciberseg|virtualiza")
+    mejor = max(bloques, key=lambda b: sum(bool(tecnico.search(normalizar(t))) for _, t in b))
+    return [f"{num}. {t}" for num, t in mejor]
