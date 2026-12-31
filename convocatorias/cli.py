@@ -67,9 +67,12 @@ def main(argv: list[str] | None = None) -> int:
     hoy = a.fecha or ahora.date()
     historico = Historico(a.datos / "historico.json")
     resultados = []
-    for f in activas:
-        print(f"Leyendo {f['nombre']}...", flush=True)
-        resultados.append(rastrear(cliente, f, historico, hoy))
+    try:
+        for f in activas:
+            print(f"Leyendo {f['nombre']}...", flush=True)
+            resultados.append(rastrear(cliente, f, historico, hoy))
+    finally:
+        cliente.cerrar()
     # Primero el informe: si fallara, el histórico no daría por mostrado lo que nadie vio
     ruta = informe.escribir(a.informes, resultados, pendientes, ahora)
     if not a.no_guardar:

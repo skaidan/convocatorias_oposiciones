@@ -1,18 +1,22 @@
 """Las muestras reproducen la estructura vista en los boletines del 30/12/2026.
 Los anuncios marcados como INVENTADO son ficticios: ese día no hubo ninguno así."""
+import functools
+import http.server
+import json
+import threading
 from datetime import date, datetime
 
 import pytest
 
 from convocatorias import extraccion as ex
-from convocatorias.adaptadores import boe, html, rss
+from convocatorias.adaptadores import boe, boja, cido, html, rss
 from convocatorias.cli import cargar_fuentes
 from convocatorias.filtro import clasificar, normalizar, parece_empleo, tipo_anuncio
 from convocatorias.historico import Historico
 from convocatorias.informe import componer
 from convocatorias.modelos import Anuncio
 from convocatorias.rastreo import analizar, rastrear
-from convocatorias.red import NoExiste, a_texto
+from convocatorias.red import Cliente, NoExiste, a_texto
 
 DIA = date(2026, 12, 30)
 FUENTES = {f["id"]: f for f in cargar_fuentes()}
@@ -191,7 +195,7 @@ def test_documento_ilegible_se_reintenta(tmp_path):
 
 def test_catalogo():
     f = list(FUENTES.values())
-    assert len(f) == 63
+    assert len(f) == 64          # 63 boletines y un recopilador
     assert [sum(x["ambito"] == a for x in f) for a in ("estatal", "autonomico", "provincial")] == [1, 19, 43]
 
 
@@ -365,3 +369,87 @@ def test_plazo_oviedo_real():
          "días naturales contados a partir del siguiente al de la fecha de la publicación de esta convocatoria en el «Boletín Oficial del Estado», y se dirigirán al Sr. Rector.\n"
          "5.1 Los aspirantes excluidos dispondrán de un plazo de diez días hábiles contados a partir del siguiente al de la publicación de la resolución para subsanar el defecto.")
     assert ex.plazo(t, date(2026, 12, 29), "boe")[1] == "2027-01-18"
+
+
+# --- BOJA, CIDO y webs con JavaScript --------------------------------------------------------
+def test_boja_lee_tambien_los_extraordinarios():
+    b = "https://www.juntadeandalucia.es/eboja/"
+    calendario = """<table><caption>noviembre</caption><tr><td><a href="/eboja/2026/200/index.html">30</a></td></tr></table>
+    <table><caption>diciembre</caption><tr><td><a href="/eboja/20261230.html">30</a></td><td><a href="/eboja/2026/251/index.html">31</a></td></tr></table>"""
+    lista = '<a href="2026/250/">Boletín número 250</a><a href="2026/525/">Extraordinario 25</a><a href="/eboja/2026.html">2026</a>'
+    def seccion(n, d):
+        return f"""<h1>Boletín número {n}</h1><h2>2.2. Oposiciones, concursos y otras convocatorias</h2><p>Universidades</p>
+        <div><p>Resolución {d} por la que se convoca una plaza.</p><a href="BOJA26-{n}-1.pdf">PDF</a><a href="/boja/2026/{n}/{d}">Otros formatos</a></div>""".encode()
+    portada = b"""<h2>1. Disposiciones generales</h2><p>Consejeria</p><p>Orden de ayudas</p><a href="/boja/2026/250/1">Otros</a><a href="s52">2.1</a><a href="s53">2.2</a>"""
+    c = ClienteFalso({b + "2026.html": calendario.encode(), b + "20261230.html": lista.encode(), b + "2026/250/": portada, b + "2026/250/s53": seccion(250, 7),
+                      b + "2026/525/": seccion(525, 1), b + "2026/251/index.html": portada, b + "2026/251/s53": seccion(251, 30)})
+    x, y = boja.leer(c, FUENTES["boja"], DIA)
+    assert [x.id, y.id] == ["2026/250/7", "2026/525/1"] and x.organismo == "Universidades"
+    assert x.titulo == "Resolución 7 por la que se convoca una plaza." and x.url == "https://www.juntadeandalucia.es/boja/2026/250/7"
+    assert [a.id for a in boja.leer(c, FUENTES["boja"], date(2026, 12, 31))] == ["2026/251/30"]
+    assert boja.leer(c, FUENTES["boja"], date(2026, 12, 27)) == []
+
+
+def test_cido(tmp_path):
+    fila = {"type": "oposicions", "id": "123", "attributes": {
+        "titol": "Tècnic/a auxiliar d'informàtica", "institucioDesenvolupat": "Ajuntament de Reus", "maxDataPublicacioDocument": "2026-12-30",
+        "dataFinalitzacio": "2027-01-20", "titulacioRequerida": "CFGS informàtica", "grupTitulacio": "C1", "sistemaSeleccio": "Concurs oposició", "urlCido": "https://cido.diba.cat/oposicions/123"}}
+    vieja = {"id": "1", "attributes": {"titol": "Informàtic/a", "maxDataPublicacioDocument": "2026-12-01"}}
+    c = ClienteFalso({cido.URL: json.dumps({"data": [fila, vieja]}).encode()})
+    [r] = rastrear(c, FUENTES["cido"], Historico(tmp_path / "h"), DIA).nuevas
+    assert (r.confianza, r.organismo, r.grupo, r.fin_plazo_estimado) == ("alta", "Ajuntament de Reus", "C1", "2027-01-20")
+    assert r.sistema == "concurso-oposición" and r.requisitos == ["CFGS informàtica"]
+    with pytest.raises(ValueError):
+        cido.analizar(b'{"data": [{"id": "1", "attributes": {"otro": 1}}]}', "cido", DIA)
+
+
+DOGV = """<h3>II. AUTORIDADES Y PERSONAL</h3>
+<div><a href="https://dogv.gva.es/es/resultat-dogv?signatura=2026/38863"><h4>A) OFERTAS DE EMPLEO PÚBLICO, OPOSICIONES Y CONCURSOS</h4><h5>Ayuntamiento de Castellón</h5><span>ANUNCIO de las bases de una plaza de informática.</span></a>
+<a href="https://dogv.gva.es/es/resultat-dogv?signatura=2026/38863">2026/38863</a><a href="https://dogv.gva.es/datos/2026/12/%s/pdf/2026_38863_es.pdf"><i></i></a></div>
+<div><a href="https://dogv.gva.es/es/resultat-dogv?signatura=2026/1"><h4>B) NOMBRAMIENTOS Y CESES</h4><h5>Presidencia</h5><span>RESOLUCIÓN de nombramiento de personal eventual.</span></a>
+<a href="https://dogv.gva.es/datos/2026/12/%s/pdf/2026_1_es.pdf"></a></div>"""
+
+
+def test_dogv_sumario():
+    [a] = html.analizar((DOGV % (30, 30)).encode(), FUENTES["dogv"], DIA, "https://dogv.gva.es/es/inici")
+    assert (a.id, a.organismo, a.titulo) == ("2026_38863", "Ayuntamiento de Castellón", "ANUNCIO de las bases de una plaza de informática.")
+
+
+def test_alicante_sumario():
+    h = """<h4>III. ADMINISTRACIÓN LOCAL</h4><h5>AYUNTAMIENTO ALCOY</h5><table><tr><td>9177</td><td>
+    <a href="https://www.dip-alicante.es/bop2/pdftotal/2026/12/31_249/2026_009177.pdf">CONVOCATORIA TÉCNICO/A DE TRANSFORMACIÓN DIGITAL</a></td></tr></table>
+    <a href="https://www.dip-alicante.es/bop2/pdftotal/2026/12/31_249/bop.pdf">Nº 249</a>""".encode()
+    [a] = html.analizar(h, FUENTES["bop-alicante"], date(2026, 12, 31), "https://sede.diputacionalicante.es/consultas-bop/")
+    assert (a.id, a.organismo, a.titulo) == ("2026_009177", "AYUNTAMIENTO ALCOY", "CONVOCATORIA TÉCNICO/A DE TRANSFORMACIÓN DIGITAL")
+
+
+@pytest.fixture
+def web_js(tmp_path):
+    """Webs de pega: una con el sumario en un marco y calendario; otra con campo de fecha."""
+    (tmp_path / "dogv.html").write_text('<iframe src="marco.html"></iframe>', "utf-8")
+    marco = "<div id=c></div><div aria-label='29-12-2026' onclick='pon(29)'>29</div><div aria-label='30-12-2026' onclick='pon(30)'>30</div><script>const t=" \
+        + json.dumps(DOGV.replace("%s", "@@")) + ";function pon(d){setTimeout(()=>{document.getElementById('c').innerHTML=t.replaceAll('@@',d)},300)};pon(30)</script>"
+    (tmp_path / "marco.html").write_text("<meta charset=utf-8>" + marco, "utf-8")
+    (tmp_path / "alicante.html").write_text("""<meta charset=utf-8><input type=date onchange="document.getElementById('c').innerHTML=
+      '<h5>AYTO</h5><a href=/pdftotal/'+this.value.replaceAll('-','/')+'_1/2026_000001.pdf>Bolsa de empleo</a>'"><div id=c></div>""", "utf-8")
+    manejador = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(tmp_path))
+    servidor = http.server.ThreadingHTTPServer(("127.0.0.1", 0), manejador)
+    threading.Thread(target=servidor.serve_forever, daemon=True).start()
+    cliente = Cliente(pausa=0)
+    try:
+        cliente.navegador._abrir()
+    except Exception as e:
+        pytest.skip(f"sin navegador: {e}")
+    yield cliente, f"http://127.0.0.1:{servidor.server_port}/"
+    cliente.cerrar()
+    servidor.shutdown()
+
+
+def test_navegador(web_js):
+    cliente, base = web_js
+    dogv = {**FUENTES["dogv"], "url": base + "dogv.html"}
+    assert len(html.leer(cliente, dogv, DIA)) == 1                    # el último, sin tocar nada
+    [ayer] = html.leer(cliente, dogv, date(2026, 12, 29))             # pulsando el día en el calendario
+    assert "/12/29/" in ayer.url
+    alicante = {**FUENTES["bop-alicante"], "url": base + "alicante.html"}
+    assert html.leer(cliente, alicante, date(2026, 12, 29))[0].titulo == "Bolsa de empleo"

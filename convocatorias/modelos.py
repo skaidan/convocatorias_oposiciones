@@ -16,6 +16,8 @@ class Anuncio:
     url_texto: str = ""           # enlace del que se lee el texto completo
     organismo: str = ""
     seccion: str = ""
+    texto: str = ""               # si la fuente ya da el contenido, no se abre nada
+    datos: dict = field(default_factory=dict)   # campos que la fuente da ya resueltos
 
     @property
     def clave(self) -> str:

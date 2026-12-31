@@ -2,12 +2,15 @@
 from __future__ import annotations
 
 import io
+import re
 import time
 
 import requests
 from bs4 import BeautifulSoup
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
+
+from .navegador import Navegador
 
 AGENTE = "convocatorias-oposiciones/0.1 (+https://github.com/skaidan/convocatorias_oposiciones)"
 
@@ -19,6 +22,8 @@ class NoExiste(Exception):
 class Cliente:
     def __init__(self, pausa: float = 0.5, espera: float = 30, reintentos: int = 3):
         self.pausa, self.espera, self._ultima = pausa, espera, 0.0
+        self.navegador = Navegador()
+        self._memoria: dict[str, tuple[bytes, str]] = {}
         self.sesion = requests.Session()
         self.sesion.headers["User-Agent"] = AGENTE
         politica = Retry(total=reintentos, backoff_factor=2, status_forcelist=(429, 500, 502, 503, 504))
@@ -26,6 +31,9 @@ class Cliente:
             self.sesion.mount(esquema, HTTPAdapter(max_retries=politica))
 
     def bytes(self, url: str, acepta: str = "*/*") -> tuple[bytes, str]:
+        # Índices que se piden una vez por día leído: RSS, calendarios, listados
+        if url in self._memoria:
+            return self._memoria[url]
         falta = self.pausa - (time.monotonic() - self._ultima)
         if falta > 0:
             time.sleep(falta)
@@ -36,7 +44,17 @@ class Cliente:
         if r.status_code == 404:
             raise NoExiste(url)
         r.raise_for_status()
-        return r.content, r.headers.get("Content-Type", "")
+        respuesta = r.content, r.headers.get("Content-Type", "")
+        if len(self._memoria) < 200 and len(r.content) < 2_000_000:
+            self._memoria[url] = respuesta
+        return respuesta
+
+    def html_con_navegador(self, url: str, listo: re.Pattern, acciones: list[dict], senal: str = "") -> bytes:
+        return self.navegador.html(url, listo, acciones, senal)
+
+    def cerrar(self) -> None:
+        self.navegador.cerrar()
+        self.sesion.close()
 
     def texto_documento(self, url: str) -> str:
         """Texto plano de un documento PDF, XML del BOE o HTML."""

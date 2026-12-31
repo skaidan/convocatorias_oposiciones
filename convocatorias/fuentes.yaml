@@ -15,6 +15,8 @@ fuentes:
     nombre: "BOJA (Andalucía)"
     ambito: autonomico
     web: "https://www.juntadeandalucia.es/eboja"
+    adaptador: boja
+    solo_empleo: true
 
   - id: boa
     nombre: "BOA (Aragón)"
@@ -121,6 +123,17 @@ fuentes:
     nombre: "DOGV (Comunitat Valenciana)"
     ambito: autonomico
     web: "https://dogv.gva.es/es/inici"
+    adaptador: html
+    url: "https://dogv.gva.es/es/inici"
+    navegador: true
+    senal: 'resultat-dogv\?signatura='
+    acciones:
+      - clic: '[aria-label="{d.day}-{d.month}-{d.year}"]'
+    documento: '/datos/{fecha}/pdf/(?P<id>\d+_\d+)_es\.pdf'
+    fecha_documento: "%Y/%m/%d"
+    titulo_en: enlace_anterior
+    seccion: "OFERTAS DE EMPLEO PÚBLICO"
+    solo_empleo: true
 
   - id: bocce
     nombre: "BOCCE (Ceuta)"
@@ -146,6 +159,15 @@ fuentes:
     nombre: "BOP Alicante"
     ambito: provincial
     web: "http://sede.diputacionalicante.es/consultas-bop/"
+    adaptador: html
+    navegador: true
+    url: "https://sede.diputacionalicante.es/consultas-bop/"
+    acciones:
+      - rellenar: 'input[type="date"]'
+        con: "{d:%Y-%m-%d}"
+    documento: '/pdftotal/{fecha}_\d+/(?P<id>\d{4}_\d+)\.pdf'
+    fecha_documento: "%Y/%m/%d"
+    titulo_en: enlace
 
   - id: bop-almeria
     nombre: "BOP Almería"
@@ -364,3 +386,12 @@ fuentes:
     nombre: "BOP Zaragoza"
     ambito: provincial
     web: "http://bop.dpz.es/BOPZ/"
+
+  # No es un boletín, sino un recopilador oficial: cubre el DOGC y los boletines de las cuatro provincias
+  - id: cido
+    nombre: "CIDO (procesos selectivos de Cataluña)"
+    ambito: recopilador
+    web: "https://cido.diba.cat/oposicions"
+    adaptador: cido
+    solo_empleo: true
+    diario: false

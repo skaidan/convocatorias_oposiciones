@@ -32,7 +32,7 @@ def analizar(anuncio: Anuncio, texto: str, leido: bool = True) -> Convocatoria |
     propio = ex.parrafos_del_puesto(texto) or completo
     frase, fin = ex.plazo(texto, anuncio.fecha, anuncio.fuente)
     tipo = tipo_anuncio(anuncio.titulo)
-    return Convocatoria(
+    conv = Convocatoria(
         clave=anuncio.clave, fuente=anuncio.fuente, titulo=anuncio.titulo, organismo=anuncio.organismo,
         fecha_publicacion=anuncio.fecha.isoformat(), url=anuncio.url, tipo=tipo,
         confianza=veredicto[0], motivo=veredicto[1],
@@ -42,6 +42,10 @@ def analizar(anuncio: Anuncio, texto: str, leido: bool = True) -> Convocatoria |
         plazo=frase, fin_plazo_estimado=fin if tipo in ("convocatoria", "bolsa", "provision") else "",
         bases_en=ex.bases_en(texto), temario=ex.temario(texto),
     )
+    for campo, valor in anuncio.datos.items():       # lo que da la fuente manda sobre lo deducido
+        if valor:
+            setattr(conv, campo, valor)
+    return conv
 
 
 def rastrear(cliente, fuente: dict, historico: Historico, hoy: date) -> Resultado:
@@ -62,9 +66,9 @@ def rastrear(cliente, fuente: dict, historico: Historico, hoy: date) -> Resultad
         for a in anuncios:
             if not historico.es_nueva(a.clave) or not (fuente.get("solo_empleo") or parece_empleo(a.titulo)):
                 continue
-            texto, leido = "", True
+            texto, leido = a.texto, True
             try:
-                texto = cliente.texto_documento(a.url_texto)
+                texto = texto or cliente.texto_documento(a.url_texto)
             except Exception as e:
                 leido, fallo = False, True
                 r.errores.append(f"{a.id}: no se pudo leer ({type(e).__name__}: {str(e)[:100]})")
