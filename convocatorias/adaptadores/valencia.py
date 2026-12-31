@@ -29,7 +29,7 @@ def _recorrer(pagina, dia: date) -> list[str]:
     from playwright.sync_api import TimeoutError as Agotado
 
     def contador(desde: int | None = None, hasta: int | None = None) -> re.Match | None:
-        for _ in range(40):
+        for _ in range(30):
             m = CONTADOR.search(pagina.content())
             if m and (desde is None or int(m[1]) == desde) and (hasta is None or int(m[2]) == min(int(m[3]), hasta)):
                 return m
@@ -55,7 +55,11 @@ def _recorrer(pagina, dia: date) -> list[str]:
         return []
     if not contador(1):
         raise TimeoutError("no aparecen los resultados")
-    pagina.get_by_role("combobox", name="Rows Per Page").first.select_option("100")
+    for _ in range(3):                           # la búsqueda puede acabar después y volver a 25 por página
+        pagina.wait_for_timeout(1500)
+        pagina.get_by_role("combobox", name="Rows Per Page").first.select_option("100")
+        if contador(1, 100):
+            break
     paginas, primero = [], 1
     while m := contador(primero, primero + 99):
         paginas.append(pagina.content())
@@ -68,14 +72,17 @@ def _recorrer(pagina, dia: date) -> list[str]:
 
 def analizar(contenido: str, fuente: str, dia: date) -> list[Anuncio]:
     salida = []
-    for nodo in sopa_de(contenido.encode()).find_all(string=REGISTRO):
-        caja = nodo.parent
-        while caja and not (titulos := [t for a in caja.find_all("a") if len(t := " ".join(a.get_text(" ").split())) > 25]):
+    for nodo in sopa_de(contenido.encode()).find_all(string=re.compile(r"N\S{0,2} registro:")):
+        if nodo.find_parent(["script", "style"]):
+            continue
+        caja = nodo.parent                       # se sube hasta abarcar número y título
+        while caja and not (REGISTRO.search(texto := " ".join(caja.get_text(" ").split())) and (
+                titulos := [t for a in caja.find_all("a") if len(t := " ".join(a.get_text(" ").split())) > 25])):
             caja = caja.parent
-        if not caja or len(caja.find_all(string=REGISTRO)) > 1:
+        if not caja or len(set(REGISTRO.findall(texto))) > 1:
             raise ValueError("el BOP de Valencia ha cambiado de formato: anuncio sin título")
-        titulo, registro = max(titulos, key=len), REGISTRO.search(nodo)[1]
-        if f"{dia:%d/%m/%Y}" not in caja.get_text(" "):
+        titulo, registro = max(titulos, key=len), REGISTRO.search(texto)[1]
+        if f"{dia:%d/%m/%Y}" not in texto:
             continue
         organismo = re.match(r"Anuncio (?:del|de la|de los|de las|de|d')\s*(.+?) sobre ", titulo)
         enlace = DOCUMENTO.format(registro)
