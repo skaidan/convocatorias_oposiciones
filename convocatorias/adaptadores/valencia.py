@@ -37,9 +37,11 @@ def _recorrer(pagina, dia: date) -> list[str]:
         return None
 
     desde = pagina.get_by_role("textbox", name="Desde")
-    if not desde.count():
-        pagina.locator("a", has_text=re.compile(r"^\s*CAS\s*$")).first.click()
-    desde.wait_for()
+    en_valenciano = pagina.get_by_role("textbox", name="Des de")
+    desde.or_(en_valenciano).first.wait_for()    # el idioma inicial depende del navegador
+    if en_valenciano.count():
+        pagina.get_by_role("link", name=re.compile(r"Castell|CAS")).first.click()
+        desde.wait_for()
     desde.fill(f"{dia:%d/%m/%Y}")
     hasta = pagina.get_by_role("textbox", name="Hasta")
     hasta.fill(f"{dia:%d/%m/%Y}")

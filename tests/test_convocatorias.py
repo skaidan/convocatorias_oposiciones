@@ -564,7 +564,7 @@ def test_sevilla_y_granada(tmp_path):
 
 
 def test_gipuzkoa():
-    h = """<h2>Boletín 30-12-2026, Número 248</h2><ul><li><p>3. ADMINISTRACIÓN LOCAL</p><ul><li>AYUNTAMIENTO DE LASARTE-ORIA<ul><li>
+    h = """<h2>Boletín 30-12-2026, Número 248</h2><ul><li><p>3. ADMINISTRACIÓN LOCAL</p><ul><li><a name="85">AYUNTAMIENTO DE LASARTE-ORIA</a><ul><li>
     Aprobación de la oferta de empleo público de 2026. <span><a href="../../../../../castell/bog/2026/12/30/c2608494.htm">HTML</a></span>
     <span><a href="../../../../../castell/bog/2026/12/30/c2608494.pdf">PDF</a>( 87 KB - 6 Pág. )</span></li></ul></li></ul></li></ul>""".encode()
     f = FUENTES["bop-gipuzkoa"]
@@ -586,7 +586,7 @@ def test_valencia(web_js):
     assert valencia.leer(cliente, f, date(2026, 12, 25)) == []
 
 
-VALENCIA = """<meta charset=utf-8><a href="#" onclick="document.getElementById('f').innerHTML=F;return false">CAS</a><div id=f><label>Des de<input></label></div><div id=r></div>
+VALENCIA = """<meta charset=utf-8><a href="#" onclick="document.getElementById('f').innerHTML=F;return false" title="Castellà">CAS</a><div id=f><label>Des de<input></label></div><div id=r></div>
 <script>const F='<label>Desde<input id=d></label><label>Hasta<input id=h></label><button onclick="buscar()">x Buscar</button><button>Limpiar</button>';
 let p=0,n=25,d='';function buscar(){d=document.getElementById('h').value;p=0;if(d.startsWith('30'))setTimeout(pinta,300)}
 function pinta(){let s='<div>miércoles 30 de diciembre de 2026</div><nav><a href="#" aria-label="Next Page" onclick="p++;setTimeout(pinta,200);return false">N</a><select aria-label="Rows Per Page" onchange="n=+this.value;p=0;setTimeout(pinta,200)"><option>25</option><option '+(n==100?'selected':'')+'>100</option></select><span>Mostrando del '+(p*n+1)+' al '+Math.min(128,p*n+n)+' de 128</span></nav>';

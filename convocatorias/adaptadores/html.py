@@ -90,7 +90,7 @@ def _sin_titulares(nodo) -> str:
 def _de_lista(nodo) -> str:
     """Texto propio de un <li>, sin enlaces ni sublistas."""
     return " ".join(" ".join(t for t in nodo.find_all(string=True)
-                             if not t.find_parent("a") and t.find_parent("li") is nodo).split())
+                             if not t.find_parent("a", href=True) and t.find_parent("li") is nodo).split())
 
 
 def analizar(contenido: bytes, fuente: dict, dia: date, url: str) -> list[Anuncio]:
