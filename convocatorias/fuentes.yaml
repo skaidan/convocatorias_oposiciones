@@ -25,9 +25,9 @@ fuentes:
     web: "https://www.boa.aragon.es/"
     adaptador: html
     url: "https://www.boa.aragon.es/cgi-bin/EBOA/BRSCGI?CMD=VERLST&BASE=BOLE&DOCS=1-200&SEC=BUSQUEDA_FECHA&SEPARADOR=&PUBL={d:%Y%m%d}"
-    # Los enlaces a los PDF los pone JavaScript; el de "Escuchar" lleva el mismo identificador
-    documento: '(?i)MLKOB(?:=|%3D)(?P<id>\d+)(?:&|%26)type(?:=|%3D)pdf'
-    enlace: "https://www.boa.aragon.es/cgi-bin/EBOA/BRSCGI?CMD=VEROBJ&MLKOB={id}&type=pdf"
+    documento: 'CMD=VERDOC&.*DOCR=(?P<id>\d+)&.*&PUBL={fecha}'   # los enlaces a los PDF los pone JavaScript
+    fecha_documento: "%Y%m%d"
+    id_con_fecha: true
     titulo_en: encabezado
     seccion: "Autoridades y Personal"
     solo_empleo: true

@@ -6,7 +6,6 @@ url               página del día; admite {d:%d/%m/%Y} y demás formatos de fec
 indice_rss        en vez de url: RSS con un elemento por boletín, del que se toma el del día
 pasos             expresiones regulares: enlaces que hay que seguir hasta llegar al sumario
 documento         expresión regular del enlace al documento, con un grupo <id>
-enlace            dirección del documento a partir de {id}, si la de la web no sirve
 fecha_documento   formato de {fecha} dentro de `documento`
 fecha_en_pagina   exige que la página mencione el día pedido ("30 de diciembre de 2026")
 seccion           solo anuncios cuya ruta de encabezados case con esto
@@ -18,7 +17,7 @@ quitar_de_titulo  expresión regular de lo que sobra en el título
 organismo_en      "encabezado" (por defecto) o "parrafo" (el que precede al título)
 navegador         la web necesita JavaScript. Con `acciones` para llegar al día (admiten formatos de fecha)
                   y `senal`, un texto que demuestra que la página cargó
-id_con_anio       antepone el año, si la numeración se reinicia cada enero
+id_con_fecha      antepone la fecha, si la numeración se reinicia cada día
 """
 from __future__ import annotations
 
@@ -147,10 +146,10 @@ def analizar(contenido: bytes, fuente: dict, dia: date, url: str) -> list[Anunci
                 niveles = niveles[:-1]
             ruta = " / ".join(encabezados[n] for n in niveles)
             suyo = sobra.sub("", suyo).strip()
-            ident = f"{dia.year}-{m['id']}" if fuente.get("id_con_anio") else m["id"]
+            ident = f"{dia:%Y%m%d}-{m['id']}" if fuente.get("id_con_fecha") else m["id"]
             if not suyo or not seccion_ok.search(ruta) or ident in salida:
                 continue
-            enlace = fuente["enlace"].format(id=m["id"]) if "enlace" in fuente else urljoin(url, href)
+            enlace = urljoin(url, href)
             salida[ident] = Anuncio(
                 fuente=fuente["id"], id=ident, titulo=suyo, fecha=dia, url=enlace, url_texto=enlace,
                 organismo=organismo if organismo_en != "encabezado" else encabezados[niveles[-1]] if niveles else "",

@@ -462,13 +462,13 @@ def test_navegador(web_js):
 def test_boa():
     h = """<h1>Boletín Oficial de Aragón</h1><a href="https://docreader.readspeaker.com/?url=x%26MLKOB%3D1481481180202%26type%3Dpdf">Escuchar</a>
     <h2>II. Autoridades y Personal</h2><h3>b) Oposiciones y concursos</h3><h3></h3><h4>DEPARTAMENTO DE SANIDAD</h4>
-    <h5>RESOLUCIÓN de un puesto de Jefatura de Grupo de Informática.</h5><a href="/cgi-bin/EBOA/BRSCGI?CMD=VERDOC&DOCR=9">Ver</a>
+    <h5>RESOLUCIÓN de un puesto de Jefatura de Grupo de Informática.</h5><a href="/cgi-bin/EBOA/BRSCGI?CMD=VERDOC&BASE=BOLE&DOCS=1-29&DOCR=9&SEC=BUSQUEDA_FECHA&PUBL-C=&PUBL=20261230&@PUBL-E=">Ver</a>
     <a href="https://docreader.readspeaker.com/?url=x%26MLKOB%3D1481499360505%26type%3Dpdf">Escuchar</a>
     <a href="BRSCGI?CMD=VEROBJ&MLKOB=1481500370505">Firma</a>
-    <h2>III. Otras Disposiciones</h2><h4>COMARCA</h4><h5>ORDEN</h5><a href="BRSCGI?CMD=VEROBJ&MLKOB=2&type=pdf">PDF</a>""".encode()
+    <h2>III. Otras Disposiciones</h2><h4>COMARCA</h4><h5>ORDEN</h5><a href="/cgi-bin/EBOA/BRSCGI?CMD=VERDOC&BASE=BOLE&DOCS=1-29&DOCR=17&SEC=BUSQUEDA_FECHA&PUBL-C=&PUBL=20261230&@PUBL-E=">Ver</a><a href="BRSCGI?CMD=VEROBJ&MLKOB=2&type=pdf">PDF</a>""".encode()
     [a] = html.analizar(h, FUENTES["boa"], DIA, "https://www.boa.aragon.es/cgi-bin/EBOA/BRSCGI?CMD=VERLST")
-    assert (a.id, a.organismo, a.titulo) == ("1481499360505", "DEPARTAMENTO DE SANIDAD", "RESOLUCIÓN de un puesto de Jefatura de Grupo de Informática.")
-    assert a.url == "https://www.boa.aragon.es/cgi-bin/EBOA/BRSCGI?CMD=VEROBJ&MLKOB=1481499360505&type=pdf"
+    assert (a.id, a.organismo, a.titulo) == ("20261230-9", "DEPARTAMENTO DE SANIDAD", "RESOLUCIÓN de un puesto de Jefatura de Grupo de Informática.")
+    assert "CMD=VERDOC" in a.url and "DOCR=9&" in a.url
 
 
 def test_docm():
