@@ -1,6 +1,7 @@
 """Lector genérico de RSS 2.0 y Atom."""
 from __future__ import annotations
 
+import re
 from datetime import date, datetime
 from email.utils import parsedate_to_datetime
 
@@ -44,11 +45,14 @@ def analizar(contenido: bytes, fuente: dict, dia: date) -> list[Anuncio]:
             continue
         if fecha != dia:
             continue
-        enlace = campo("link")
+        enlace, ident = campo("link"), campo("guid", "id")
+        # Algunos RSS enlazan mal; la dirección buena se compone con el identificador
+        if "id_partes" in fuente and (m := re.fullmatch(fuente["id_partes"], ident)):
+            enlace = fuente["enlace"].format(**m.groupdict())
         titulo = campo("title")
         detalle = BeautifulSoup(campo("description", "summary"), "lxml").get_text(" ", strip=True)
         salida.append(Anuncio(
-            fuente=fuente["id"], id=campo("guid", "id") or enlace,
+            fuente=fuente["id"], id=ident or enlace,
             titulo=" ".join(f"{titulo}. {detalle}".split()) if detalle and detalle != titulo else titulo,
             fecha=dia, url=enlace, url_texto=enlace,
         ))

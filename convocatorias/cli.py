@@ -60,7 +60,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     cliente = Cliente()
     if a.orden == "sondear":
-        sondear(cliente, pendientes)
+        sondear(Cliente(espera=15, reintentos=0), pendientes)
         return 0
 
     ahora = datetime.now(ZoneInfo("Europe/Madrid"))

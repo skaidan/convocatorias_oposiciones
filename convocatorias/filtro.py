@@ -73,7 +73,7 @@ TIPOS = (
 TIPOS = tuple((n, re.compile(p)) for n, p in TIPOS)
 
 PARECE_EMPLEO = re.compile(
-    r"plaza|\bplac[ae]|puesto|\blloc|posto|lanpostu|convoca|selecti|selecci|bolsa|borsa|empleo|ocupacio|emprego"
+    r"\bplaza|\bplac[ae]|\bpraza|\bpuestos?\b|\blloc|\bpostos?\b|lanpostu|convoca|selecti|selecci|bolsa|borsa|empleo|ocupacio|emprego"
     r"|oposici|enplegu|proveer|\bbases\b|interin|laboral|funcionari|personal"
 )
 
@@ -108,6 +108,10 @@ def clasificar(titulo: str, texto: str = "") -> tuple[str, str] | None:
         n = n[:corte.start()]
     dudoso = None
     for m in PUESTO.finditer(n):
+        # "informáticos" a secas suele ser adjetivo; solo vale tras "plaza de" o similar
+        if m[0].startswith("informatic") and not re.search(
+                r"(?:plazas?|puestos?|placa|places|praza|prazas|llocs?|categoria|bolsa|borsa) (?:de |d')?$", n[max(0, m.start() - 20):m.start()]):
+            continue
         frase = " ".join(texto[m.start():m.end()].split())
         # Contexto: la misma línea o los 160 caracteres anteriores
         previo = n[max(0, m.start() - 160):m.start()]

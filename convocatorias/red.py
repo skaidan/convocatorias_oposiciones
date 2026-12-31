@@ -17,13 +17,13 @@ class NoExiste(Exception):
 
 
 class Cliente:
-    def __init__(self, pausa: float = 0.5, espera: float = 30):
+    def __init__(self, pausa: float = 0.5, espera: float = 30, reintentos: int = 3):
         self.pausa, self.espera, self._ultima = pausa, espera, 0.0
         self.sesion = requests.Session()
         self.sesion.headers["User-Agent"] = AGENTE
-        reintentos = Retry(total=3, backoff_factor=2, status_forcelist=(429, 500, 502, 503, 504))
+        politica = Retry(total=reintentos, backoff_factor=2, status_forcelist=(429, 500, 502, 503, 504))
         for esquema in ("https://", "http://"):
-            self.sesion.mount(esquema, HTTPAdapter(max_retries=reintentos))
+            self.sesion.mount(esquema, HTTPAdapter(max_retries=politica))
 
     def bytes(self, url: str, acepta: str = "*/*") -> tuple[bytes, str]:
         falta = self.pausa - (time.monotonic() - self._ultima)

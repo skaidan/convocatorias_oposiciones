@@ -38,6 +38,9 @@ fuentes:
     adaptador: rss
     solo_empleo: true
     url: "https://www.gobiernodecanarias.org/boc/feeds/capitulo/autoridades_personal_oposiciones.rss"
+    # El <link> del RSS da 404 (comprobado el 31/12/2026)
+    id_partes: 'BOC-A-(?P<anio>\d+)-(?P<boletin>\d+)-(?P<num>\d+)'
+    enlace: "https://www.gobiernodecanarias.org/boc/{anio}/{boletin}/{num}.html"
     diario: false   # algunos días no hay oposiciones
 
   - id: boc-cantabria

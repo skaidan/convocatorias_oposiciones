@@ -26,6 +26,9 @@ def analizar(anuncio: Anuncio, texto: str, leido: bool = True) -> Convocatoria |
     if not veredicto:
         return None
     completo = f"{anuncio.titulo}\n{texto}"
+    plazas = ex.plazas(anuncio.titulo, texto)
+    if plazas:                       # "una plaza de... Programador/a" despeja la duda
+        veredicto = ("alta", veredicto[1])
     propio = ex.parrafos_del_puesto(texto) or completo
     frase, fin = ex.plazo(texto, anuncio.fecha, anuncio.fuente)
     tipo = tipo_anuncio(anuncio.titulo)
@@ -34,7 +37,7 @@ def analizar(anuncio: Anuncio, texto: str, leido: bool = True) -> Convocatoria |
         fecha_publicacion=anuncio.fecha.isoformat(), url=anuncio.url, tipo=tipo,
         confianza=veredicto[0], motivo=veredicto[1],
         docente=es_docente(f"{anuncio.titulo} {anuncio.seccion}"), texto_leido=leido,
-        plazas=ex.plazas(anuncio.titulo, texto), grupo=ex.grupo(completo), turnos=ex.turnos(propio),
+        plazas=plazas, grupo=ex.grupo(completo), turnos=ex.turnos(propio),
         sistema=ex.sistema(propio), requisitos=ex.requisitos(texto),
         plazo=frase, fin_plazo_estimado=fin if tipo in ("convocatoria", "bolsa", "provision") else "",
         bases_en=ex.bases_en(texto), temario=ex.temario(texto),

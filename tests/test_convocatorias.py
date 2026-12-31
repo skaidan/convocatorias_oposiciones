@@ -7,7 +7,7 @@ import pytest
 from convocatorias import extraccion as ex
 from convocatorias.adaptadores import boe, html, rss
 from convocatorias.cli import cargar_fuentes
-from convocatorias.filtro import clasificar, normalizar, tipo_anuncio
+from convocatorias.filtro import clasificar, normalizar, parece_empleo, tipo_anuncio
 from convocatorias.historico import Historico
 from convocatorias.informe import componer
 from convocatorias.modelos import Anuncio
@@ -229,3 +229,30 @@ def test_el_nombre_del_organismo_no_cuenta(titulo):
 ])
 def test_tipos_con_titulos_reales(titulo, tipo):
     assert tipo_anuncio(titulo) == tipo
+
+
+# --- Fallos vistos en la primera ejecución real (31/12/2026) ------------------------------
+def test_presupuesto_no_es_puesto():
+    assert not parece_empleo("Aprobación definitiva del Presupuesto General para el ejercicio 2027")
+    assert parece_empleo("Provisión de un puesto de trabajo") and parece_empleo("Convocatoria de 1 plaza de Conserje")
+
+
+def test_adjetivo_suelto_en_el_texto():
+    base = "Se convoca proceso selectivo para el ingreso. Acceso a ficheros y registros informáticos, y otros."
+    assert clasificar("Cuerpo Superior de Vigilancia Aduanera", base) is None
+    assert clasificar("Provisión de varias plazas", "Se convoca una plaza de informático.")[0] == "alta"
+
+
+def test_programador_del_tribunal_de_cuentas():
+    texto = ("Convocar pruebas selectivas, por el sistema de concurso-oposición y por el turno de promoción interna, para cubrir una plaza de personal "
+             "laboral fijo de la categoría profesional de Titulado/a Medio/a de Gestión y Servicios Comunes, correspondiente al puesto de trabajo de "
+             "Programador/a, encuadrado en el subgrupo profesional 2.2.")
+    c = analizar(Anuncio("boe", "BOE-A-2026-27573", "Resolución por la que se convocan pruebas selectivas", DIA, "u"), texto)
+    assert c.confianza == "alta" and c.plazas[0].numero == 1 and c.turnos == ["promoción interna"]
+
+
+def test_canarias_recompone_el_enlace():
+    r = b"""<rss><channel><item><title>A</title><link>https://www.gobiernodecanarias.org/boc/2026/261/011.html</link>
+    <pubDate>Wed, 30 Dec 2026 00:00:00 +0100</pubDate><guid isPermaLink="false">BOC-A-2026-261-4638</guid></item></channel></rss>"""
+    [a] = rss.analizar(r, FUENTES["boc-canarias"], DIA)
+    assert a.url_texto == "https://www.gobiernodecanarias.org/boc/2026/261/4638.html"
