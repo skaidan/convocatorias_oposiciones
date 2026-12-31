@@ -233,6 +233,10 @@ def test_el_nombre_del_organismo_no_cuenta(titulo):
 @pytest.mark.parametrize("titulo,tipo", [
     ("Aprobación de la Oferta de Empleo Público del año 2026", "oferta"),
     ("Aprobación del resto de la Oferta de Empleo Pública correspondiente al ejercicio 2026", "oferta"),
+    ("RESOLUCIÓN de 29 de diciembre, de la Presidencia, por la que se publica la oferta pública de empleo de la entidad para el año 2026.", "oferta"),
+    ("Resolución de la Universidad de Granada, por la que se publica la Oferta de Empleo Público del Personal Técnico", "oferta"),
+    ("MODIFICACIÓN DE LA OFERTA DE EMPLEO PÚBLICO 2026.", "oferta"),
+    ("Bases de una plaza de Informático, correspondiente a la Oferta de Empleo Público 2025", "convocatoria"),
     ("Resolución por la que se aprueba el programa de temas exigibles para el acceso al Cuerpo Superior", "temario"),
     ("Orden por la que se declara desierta la convocatoria para la provisión, por libre designación, del puesto", "tramite"),
     ("Bases del proceso selectivo de una bolsa de trabajo temporal de Delineante", "bolsa"),

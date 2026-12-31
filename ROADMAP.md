@@ -7,8 +7,8 @@ Objetivo: no perder ninguna plaza pública de informática de municipios, diputa
 | Capa | Fuentes | Qué aporta | Estado |
 |---|---|---|---|
 | 1. BOE, sección II.B | 1 | Estado, universidades y el anuncio de las convocatorias locales, que suele abrir el plazo | Hecha |
-| 2. Boletines autonómicos | 17 + Ceuta y Melilla | Plazas de cada comunidad. En las 7 uniprovinciales, también las locales | 4 de 19 |
-| 3. Boletines provinciales | 43 | Bases completas (requisitos y temario) de ayuntamientos y diputaciones | 3 de 43 |
+| 2. Boletines autonómicos | 17 + Ceuta y Melilla | Plazas de cada comunidad. En las 7 uniprovinciales, también las locales | 6 de 19 |
+| 3. Boletines provinciales | 43 | Bases completas (requisitos y temario) de ayuntamientos y diputaciones | 4 de 43 |
 | 4. Tablones y sedes electrónicas | Miles | Bolsas, interinidades y contratos temporales que a veces no llegan a un boletín | Pendiente |
 | 5. Empresas públicas, consorcios y universidades | Por inventariar | Personal laboral que se anuncia solo en su web | Pendiente |
 
@@ -24,14 +24,15 @@ Tres boletines más para probar los lectores genéricos de HTML y RSS.
 ### Fase 2. Boletines autonómicos
 - [x] Ejecutar `sondear` desde GitHub Actions (resultado más abajo)
 - [ ] Ejecutar `python lanzar.py sondear` desde una conexión en España y comparar
-- [x] BOCYL, BOC (Canarias), DOE, BOIB
+- [x] BOCYL, BOC (Canarias), DOE, BOIB, BOJA, DOGV
+- [ ] Cataluña: lector del CIDO programado según su documentación, sin probar con datos reales. Ni el CIDO ni el DOGC responden desde GitHub Actions
 - [ ] Uniprovinciales, porque cubren también sus municipios: BOCM, BORM, BOPA, BOC (Cantabria), BOR, BON
-- [ ] Resto: BOJA, DOGC, DOGV, DOG, BOPV, BOA, DOCM, BOCCE, BOME
+- [ ] Resto: DOG, BOPV, BOA, DOCM, BOCCE, BOME
 
 ### Fase 3. Boletines provinciales
-- [x] Córdoba, Ávila, Soria
-- [ ] Alicante y León: cargan los anuncios con JavaScript; falta localizar de dónde salen los datos
-- [ ] Agrupar los 40 restantes por la plataforma que usan, para que un lector sirva a varios
+- [x] Córdoba, Ávila, Soria, Alicante
+- [ ] León: necesita el lector con navegador, como Alicante; su web tarda mucho en cargar los anuncios
+- [ ] Agrupar los 39 restantes por la plataforma que usan, para que un lector sirva a varios
 - [ ] Empezar por los de más población: Barcelona, Valencia, Sevilla, Alicante, Málaga, Cádiz, Bizkaia, A Coruña
 - [ ] OCR para los PDF escaneados
 

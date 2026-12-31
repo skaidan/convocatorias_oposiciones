@@ -8,7 +8,8 @@ from .modelos import Convocatoria
 from .rastreo import Resultado
 
 SECCIONES = (
-    ("Convocatorias y bolsas", lambda c: c.confianza == "alta" and not c.docente and c.tipo in ("convocatoria", "bolsa", "oferta")),
+    ("Convocatorias y bolsas", lambda c: c.confianza == "alta" and not c.docente and c.tipo in ("convocatoria", "bolsa")),
+    ("Plazas anunciadas, aún sin convocar", lambda c: c.tipo == "oferta" and not c.docente),
     ("Puestos para quien ya es funcionario", lambda c: c.confianza == "alta" and not c.docente and c.tipo == "provision"),
     ("Novedades de procesos en marcha", lambda c: c.confianza == "alta" and not c.docente),
     ("Docencia", lambda c: c.confianza == "alta"),

@@ -61,12 +61,12 @@ DOCENTE = re.compile(r"profesor|professor|catedratic|cuerpos docentes|docente|pr
 
 TIPOS = (
     ("anulacion", r"deja\w* sin efecto|anula|desist|suspende"),
+    ("oferta", r"(?:aprueba\w*|aprobacion|aprobar|publica\w*|modificacion|anuncio|anunci)(?: del? resto)?(?: de)? ?(?:la |l')?(?:ofert\w+|oep\b)(?: (?:publica )?(?:de |d')?(?:empleo|ocupacio))?"),
     ("correccion", r"correccio\w* d|correccion de err|corrig|modific|rectific"),
     ("tramite", r"admitid|admes|excluid|aprobad[oa]s|aspirantes que|han superado|calificacion|tribunal calificador"
                 r"|organo de seleccion|se nombra|nombramiento|se resuelve|adjudica|lista (?:provisional|definitiva)"
                 r"|fecha.{0,30}ejercicio|desiert[ao]"),
     ("temario", r"programa de temas|aprueba\w* (?:el|los) (?:programa|temario)"),
-    ("oferta", r"(?:aprueba\w*|aprobacion|aprobar)[^.;]{0,60}ofert\w+ (?:publica )?(?:de )?(?:empleo|ocupacio)"),
     ("provision", r"libre designacion|lliure designacio|concurso (?:de )?(?:traslado|especifico|general)|provision de puestos?"),
     ("bolsa", r"\bbolsas?\b|\bborsa\b|lista de espera|interin|temporal"),
 )
