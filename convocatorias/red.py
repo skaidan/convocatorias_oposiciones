@@ -28,7 +28,7 @@ class Cliente:
         self._ultimo = b""
         self.sesion = requests.Session()
         self.sesion.headers["User-Agent"] = AGENTE
-        politica = Retry(total=reintentos, backoff_factor=2, status_forcelist=(429, 500, 502, 503, 504))
+        politica = Retry(total=reintentos, connect=min(1, reintentos), backoff_factor=2, status_forcelist=(429, 500, 502, 503, 504))
         for esquema in ("https://", "http://"):
             self.sesion.mount(esquema, HTTPAdapter(max_retries=politica))
 
@@ -43,7 +43,7 @@ class Cliente:
         if falta > 0:
             time.sleep(falta)
         try:
-            r = self.sesion.get(url, timeout=self.espera, headers={"Accept": acepta})
+            r = self.sesion.get(url, timeout=(min(10, self.espera), self.espera), headers={"Accept": acepta})
         except requests.exceptions.ConnectionError as e:
             self._caidas[url] = e
             raise
