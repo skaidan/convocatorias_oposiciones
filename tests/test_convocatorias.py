@@ -355,3 +355,13 @@ def test_plazo_en_medio_de_un_texto_largo():
 def test_plazo_bocyl():
     t = "Dirigirán sus solicitudes dentro del plazo de veinte días hábiles, contados a partir del siguiente al de la publicación en el BOCYL de la presente."
     assert ex.plazo(t, DIA, "bocyl")[1] == "2027-01-29"
+
+
+def test_plazo_oviedo_real():
+    t = ("4.1 Quienes deseen tomar parte en estas pruebas selectivas, deberán solicitarlo mediante instancia, según modelo que figura como ANEXO I de esta convocatoria, "
+         "que se presentará a través del tramitador electrónico de la Universidad de Oviedo, directamente, o con el apoyo de las Oficinas de asistencia en materia de registro, "
+         "cuyas sedes se encuentran ubicadas en la Plaza de Riego, n.º 4, Oviedo, en el Servicio Administrativo del Campus de Mieres, en el Servicio Administrativo del Campus de Gijón, "
+         "o en la forma establecida en el artículo 16 de la Ley 39/2015, de 1 de octubre, del Procedimiento Administrativo Común de las Administraciones Públicas, en el plazo de veinte "
+         "días naturales contados a partir del siguiente al de la fecha de la publicación de esta convocatoria en el «Boletín Oficial del Estado», y se dirigirán al Sr. Rector.\n"
+         "5.1 Los aspirantes excluidos dispondrán de un plazo de diez días hábiles contados a partir del siguiente al de la publicación de la resolución para subsanar el defecto.")
+    assert ex.plazo(t, date(2026, 12, 29), "boe")[1] == "2027-01-18"

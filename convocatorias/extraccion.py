@@ -130,7 +130,11 @@ def plazo(texto: str, publicado: date, fuente: str) -> tuple[str, str]:
         i = n.rfind("plazo", max(0, d.start() - 200), d.start())
         fin = re.search(r"[.;](?: |$)", n[d.end():])
         fin = min(d.end() + (fin.start() if fin else 300), d.end() + 300)
-        if i < 0 or not re.search(r"solicitud|instancia|presentacion|participar", n[max(0, i - 200):fin]):
+        pide = r"solicitud|instancia|presentacion|participar"
+        # En párrafos muy largos la palabra queda lejos: se admite si el plazo cuenta desde una publicación
+        cerca = re.search(pide, n[max(0, i - 200):fin])
+        lejos = "publicacion" in n[d.end():fin] and re.search(pide, n[max(0, i - 1500):i])
+        if i < 0 or not (cerca or lejos):
             continue
         if re.search(r"subsana|alegacion|reclamacion|recurso|exclui", n[max(0, i - 60):fin]):
             continue
