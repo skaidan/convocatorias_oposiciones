@@ -71,6 +71,9 @@ def _texto(cliente, fuente: dict, a: Anuncio) -> str:
 def rastrear(cliente, fuente: dict, historico: Historico, hoy: date) -> Resultado:
     r = Resultado(fuente, historico.dias_a_leer(fuente["id"], hoy))
     leer = ADAPTADORES[fuente["adaptador"]]
+    if fuente["adaptador"] == "tablon":          # no va por días: es la lista de lo que hay ahora
+        r.dias = [hoy]
+    primera_vez = fuente["id"] not in historico.leido_hasta
     completo_hasta, seguido = None, True
     solo_titulos = 0
     for dia in r.dias:
@@ -82,6 +85,10 @@ def rastrear(cliente, fuente: dict, historico: Historico, hoy: date) -> Resultad
             seguido = False
             continue
         r.anuncios += len(anuncios)
+        if fuente["adaptador"] == "tablon" and primera_vez:
+            for a in anuncios:                   # puede llevar meses ahí: no se presenta como plaza recién convocada
+                if not a.datos["plazo"]:
+                    a.datos |= {"tipo": "tramite", "plazo": "sin confirmar: ya estaba en la web la primera vez que se leyó. Mira la ficha"}
         if not anuncios and dia < hoy and habil(dia) and fuente.get("diario", True):
             if fuente.get("solo_ultimo"):
                 if historico.leido_hasta.get(fuente["id"], "") < dia.isoformat():

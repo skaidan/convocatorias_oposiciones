@@ -455,3 +455,36 @@ fuentes:
     guardar_muestra: true                        # formato visto (31/12/2026); falta la prueba completa
     solo_empleo: true
     diario: false
+
+  # Webs municipales: bolsas y procesos que pueden no llegar a ningún boletín de los que se leen
+  - id: web-granada
+    nombre: "Ayuntamiento de Granada (web)"
+    organismo: "Ayuntamiento de Granada"
+    ambito: municipal
+    web: "https://www.granada.org/inet/personal.nsf/vwactivospub"
+    adaptador: tablon
+    url: "https://www.granada.org/inet/personal.nsf/vwactivospub?OpenView&ExpandView&Count=200"
+    enlace: '/personal\.nsf/[0-9a-f]{32}/(?P<id>[0-9a-f]{32})[!?]OpenDocument'
+    turnos: [libre]                              # la vista es «Procesos selectivos de acceso libre»
+    solo_empleo: true
+
+  - id: web-malaga
+    nombre: "Ayuntamiento de Málaga (web)"
+    organismo: "Ayuntamiento de Málaga"
+    ambito: municipal
+    web: "https://www.malaga.eu/el-ayuntamiento/ofertas-de-empleo-publico/ayuntamiento-de-malaga/"
+    adaptador: tablon
+    url: "https://www.malaga.eu/el-ayuntamiento/ofertas-de-empleo-publico/ayuntamiento-de-malaga/"
+    enlace: 'detalle-de-la-convocatoria/index\.html\?id=(?P<id>\d+)'
+    solo_empleo: true
+
+  - id: web-almeria
+    nombre: "Ayuntamiento de Almería (web)"
+    organismo: "Ayuntamiento de Almería"
+    ambito: municipal
+    web: "https://almeriaciudad.es/economia/empleos"
+    adaptador: tablon
+    url: "https://almeriaciudad.es/economia/empleos"
+    paginas: ["?page=1", "?page=2"]
+    enlace: '/economia/empleos/(?P<id>[^/?#]+)$'
+    solo_empleo: true

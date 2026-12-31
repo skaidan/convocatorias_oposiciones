@@ -16,6 +16,8 @@ probarlo entero:
 python lanzar.py --sincronizar --fuente cido
 ```
 
+También mira las webs de empleo de tres ayuntamientos: Granada, Málaga y Almería. Ahí salen bolsas que pueden no llegar a los boletines que se leen.
+
 **El programa respeta el `robots.txt` de cada web**, el fichero donde se pide qué no deben leer los programas:
 
 - Sí usa las API de datos abiertos que el BOE y la Junta de Castilla y León ofrecen para reutilizar sus boletines.

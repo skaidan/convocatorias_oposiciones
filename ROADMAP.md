@@ -57,6 +57,10 @@ Tres boletines más para probar los lectores genéricos de HTML y RSS.
 
 ### Fase 5. Tablones municipales
 - [ ] Inventario de sedes electrónicas y de la plataforma de cada una
+- [x] Webs de empleo de los ayuntamientos de Granada, Málaga y Almería (lector `tablon`)
+- [ ] Ayuntamiento de Jaén: sede electrónica con JavaScript (`sede.aytojaen.es`, página `PTS2_EMPLEO`). Granada y Almería usan la misma plataforma, así que un lector serviría para más ciudades
+- [ ] Diputación de Granada: portal `dipgra.convoca.online`; el 31/12/2026 se quedaba cargando sin mostrar la lista
+- [ ] Diputaciones de Málaga (verificación antibots), Jaén y Almería (no responden desde fuera): sin vía por ahora
 - [ ] Un lector por plataforma, empezando por las más usadas y los municipios más grandes
 - [ ] Webs de empleo de diputaciones, universidades y empresas públicas
 

@@ -29,7 +29,7 @@ def _ficha(c: Convocatoria, nombres: dict[str, str], pegas: list[str], donde: st
         if valor:
             lineas.append(f"- **{nombre}:** {valor}")
 
-    dato("Publicado", f"{nombres[c.fuente]}, {c.fecha_publicacion}")
+    dato("Visto en" if c.fuente.startswith("web-") else "Publicado", f"{nombres[c.fuente]}, {c.fecha_publicacion}")
     dato("Organismo", _limpio(c.organismo))
     dato("Lugar", donde)
     dato("Tipo", c.tipo)
@@ -59,7 +59,7 @@ def componer(resultados: list[Resultado], pendientes: list[dict], ahora: datetim
     con_error = sum(bool(r.errores) for r in resultados)
     total = len(resultados) + len(pendientes)
     s = [f"# Plazas de informática: novedades del {ahora:%d/%m/%Y %H:%M}", "",
-         f"**{len(nuevas)} anuncios nuevos.** Boletines consultados: {len(resultados)} de {total}"
+         f"**{len(nuevas)} anuncios nuevos.** Fuentes consultadas: {len(resultados)} de {total}"
          + (f" ({con_error} con errores)." if con_error else "."), ""]
     pegas = {c.clave: pf.pegas(c, perfil, ahora.date()) for c in nuevas}
     lugares = {c.clave: lugar.distancia(c, perfil.get("cerca_de", "")) for c in nuevas}

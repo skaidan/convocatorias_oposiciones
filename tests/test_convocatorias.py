@@ -196,7 +196,7 @@ def test_documento_ilegible_se_reintenta(tmp_path):
 
 def test_catalogo():
     f = list(FUENTES.values())
-    assert len(f) == 64          # 63 boletines y un recopilador
+    assert len(f) == 67          # 63 boletines, un recopilador y tres webs municipales
     assert [sum(x["ambito"] == a for x in f) for a in ("estatal", "autonomico", "provincial")] == [1, 19, 43]
 
 
@@ -807,3 +807,38 @@ def test_cadiz():
         cadiz.leer(c, {"id": "bop-cadiz"}, date(2026, 12, 1))
     # si no aparece un número, ni ese anuncio ni el siguiente reciben un texto que puede no ser suyo
     assert cadiz.repartir("a Nº 1.001 b c Nº 1.003 d Nº 1.004", ["1.001", "1.002", "1.003", "1.004"]) == {"1.001": "a", "1.004": "d"}
+
+
+def test_tablon_municipal(tmp_path):
+    from convocatorias.historico import Historico
+    from convocatorias.rastreo import rastrear
+    f, hoy = FUENTES["web-granada"], date(2026, 12, 31)
+    def fila(n, t):
+        return f'<tr><td></td><td><a href="/inet/personal.nsf/{"a" * 32}/{n * 32}!OpenDocument">{t}</a></td><td>Oferta de Empleo 2025</td></tr>'
+    c = ClienteFalso({f["url"]: ("<table>" + fila("1", "Analista de Aplicaciones: 1 plaza") + fila("2", "Economista: 2 plazas") + "</table>").encode()})
+    h = Historico(tmp_path / "h.json")
+    r = rastrear(c, f, h, hoy)
+    [a] = r.nuevas                               # no se sabe desde cuándo está: no se anuncia como plaza abierta
+    assert (a.tipo, a.turnos, r.anuncios, r.errores) == ("tramite", ["libre"], 2, []) and "sin confirmar" in a.plazo
+    c.paginas[f["url"]] += fila("3", "Auxiliar Técnico/a de Informática: 1 plaza").encode()
+    [b] = rastrear(c, f, h, hoy).nuevas
+    assert b.tipo == "convocatoria" and b.titulo.startswith("Auxiliar Técnico/a")
+
+    m = FUENTES["web-malaga"]
+    def li(n, esp, tramite):
+        return f"""<ul><li><h3>TÉCNICO MEDIO</h3><dl><dt>Especialidad:</dt><dd>{esp}</dd><dt>Subgrupo:</dt><dd>A2</dd><dt>Trámite:</dt><dd>{tramite}</dd></dl>
+            <a href="/el-ayuntamiento/x/detalle-de-la-convocatoria/index.html?id={n}">Detalle</a></li></ul>"""
+    c = ClienteFalso({m["url"]: (li(1, "INFORMÁTICA", "Publicadas Bases Específicas") + li(2, "INFORMÁTICA", "Publicadas listas definitivas")).encode()})
+    x, y = rastrear(c, m, h, hoy).nuevas
+    assert (x.titulo, x.grupo, x.tipo, y.tipo) == ("TÉCNICO MEDIO, INFORMÁTICA", "A2", "convocatoria", "tramite") and "Bases" in x.plazo
+
+    al = FUENTES["web-almeria"]
+    tr = '<table><tr><td>2</td><td><a href="/economia/empleos/dos">DOS PLAZAS DE INGENIERÍA TÉCNICA INFORMÁTICA</a></td><td>{}</td><td>A2</td><td><a href="/economia/empleos/dos">ver más</a></td></tr></table>'
+    def web(estado):
+        return ClienteFalso({al["url"] + p: tr.format(estado).encode() for p in ("", "?page=1", "?page=2")})
+    [z] = rastrear(web("Cerrado"), al, h, hoy).nuevas
+    assert (z.tipo, z.grupo) == ("tramite", "A2") and rastrear(web("Cerrado"), al, h, hoy).nuevas == []
+    [z] = rastrear(web("Abierta"), al, h, hoy).nuevas
+    assert z.tipo == "convocatoria"
+    vacia = ClienteFalso({m["url"]: b"<p>Mantenimiento</p>"})
+    assert rastrear(vacia, m, h, hoy).errores
