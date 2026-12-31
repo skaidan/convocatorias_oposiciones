@@ -1,0 +1,128 @@
+[
+ {
+  "clave": "web-almeria:convocatoria-especifica-del-proceso-selectivo-para-la-provision-como-personal-6-cerrado",
+  "fuente": "web-almeria",
+  "titulo": "CONVOCATORIA ESPECÍFICA DEL PROCESO SELECTIVO PARA LA PROVISIÓN, COMO PERSONAL FUNCIONARIO DE CARRERA, DE DOS PLAZAS DE INGENIERÍA TÉCNICA INFORMÁTICA, PERTENECIENTES AL GRUPO A, SUBGRUPO A2 DEL AYUNTAMIENTO DE ALMERÍA, POR CONCURSO-OPOSICIÓN, TURNO LIBRE",
+  "organismo": "Ayuntamiento de Almería",
+  "fecha_publicacion": "2026-12-31",
+  "url": "https://almeriaciudad.es/economia/empleos/convocatoria-especifica-del-proceso-selectivo-para-la-provision-como-personal-6",
+  "tipo": "tramite",
+  "confianza": "alta",
+  "motivo": "INGENIERÍA TÉCNICA INFORMÁTICA",
+  "docente": false,
+  "texto_leido": true,
+  "plazas": [
+   {
+    "descripcion": "INGENIERÍA TÉCNICA INFORMÁTICA",
+    "numero": 2
+   }
+  ],
+  "grupo": "A2",
+  "turnos": [
+   "libre"
+  ],
+  "sistema": "concurso-oposición",
+  "requisitos": [],
+  "lenguas": [],
+  "teletrabajo": false,
+  "coordenadas": [],
+  "plazo": "Según la web: Cerrado",
+  "fin_plazo_estimado": "",
+  "bases_en": "",
+  "temario": []
+ },
+ {
+  "clave": "web-almeria:convocatoria-publica-para-la-seleccion-como-funcionarios-de-carrera-de-una-plaza-cerrado",
+  "fuente": "web-almeria",
+  "titulo": "CONVOCATORIA PÚBLICA PARA LA SELECCIÓN COMO FUNCIONARIOS DE CARRERA DE UNA PLAZA DE TÉCNICO AUXILIAR T.I.C Y UNA PLAZA DE OPERADOR DE INFORMÁTICA, CONCURSO-OPOSICION, TURNO LIBRE QUE SE CORRESPONDEN CON LOS PUESTOS DE TÉCNICO AUXILIAR T.I.C",
+  "organismo": "Ayuntamiento de Almería",
+  "fecha_publicacion": "2026-12-31",
+  "url": "https://almeriaciudad.es/economia/empleos/convocatoria-publica-para-la-seleccion-como-funcionarios-de-carrera-de-una-plaza",
+  "tipo": "tramite",
+  "confianza": "alta",
+  "motivo": "OPERADOR DE INFORMÁTICA",
+  "docente": false,
+  "texto_leido": true,
+  "plazas": [
+   {
+    "descripcion": "OPERADOR DE INFORMÁTICA",
+    "numero": 1
+   }
+  ],
+  "grupo": "C1",
+  "turnos": [
+   "libre"
+  ],
+  "sistema": "concurso-oposición",
+  "requisitos": [],
+  "lenguas": [],
+  "teletrabajo": false,
+  "coordenadas": [],
+  "plazo": "Según la web: Cerrado",
+  "fin_plazo_estimado": "",
+  "bases_en": "",
+  "temario": []
+ },
+ {
+  "clave": "web-almeria:convocatoria-especifica-del-proceso-selectivo-para-la-provision-como-personal-2-cerrado",
+  "fuente": "web-almeria",
+  "titulo": "CONVOCATORIA ESPECÍFICA DEL PROCESO SELECTIVO PARA LA PROVISIÓN, COMO PERSONAL FUNCIONARIO DE CARRERA, DE UNA PLAZA DE TÉCNICO DE SISTEMAS, GRUPO A, SUBGRUPO A2, POR CONCURSO-OPOSICIÓN, TURNO LIBRE",
+  "organismo": "Ayuntamiento de Almería",
+  "fecha_publicacion": "2026-12-31",
+  "url": "https://almeriaciudad.es/economia/empleos/convocatoria-especifica-del-proceso-selectivo-para-la-provision-como-personal-2",
+  "tipo": "tramite",
+  "confianza": "alta",
+  "motivo": "TÉCNICO DE SISTEMAS",
+  "docente": false,
+  "texto_leido": true,
+  "plazas": [
+   {
+    "descripcion": "TÉCNICO DE SISTEMAS",
+    "numero": 1
+   }
+  ],
+  "grupo": "A2",
+  "turnos": [
+   "libre"
+  ],
+  "sistema": "concurso-oposición",
+  "requisitos": [],
+  "lenguas": [],
+  "teletrabajo": false,
+  "coordenadas": [],
+  "plazo": "Según la web: Cerrado",
+  "fin_plazo_estimado": "",
+  "bases_en": "",
+  "temario": []
+ },
+ {
+  "clave": "web-almeria:convocatoria-excepcional-de-estabilizacion-de-empleo-temporal-ano-2022-concurso-10-cerrado",
+  "fuente": "web-almeria",
+  "titulo": "CONVOCATORIA EXCEPCIONAL DE ESTABILIZACIÓN DE EMPLEO TEMPORAL AÑO 2022. CONCURSO DE MÉRITOS 1 PLAZA DE FUNCIONARIO DE CARRERA DE PROGRAMADOR CULTURAL.",
+  "organismo": "Ayuntamiento de Almería",
+  "fecha_publicacion": "2026-12-31",
+  "url": "https://almeriaciudad.es/economia/empleos/convocatoria-excepcional-de-estabilizacion-de-empleo-temporal-ano-2022-concurso-10",
+  "tipo": "tramite",
+  "confianza": "alta",
+  "motivo": "PROGRAMADOR",
+  "docente": false,
+  "texto_leido": true,
+  "plazas": [
+   {
+    "descripcion": "PROGRAMADOR",
+    "numero": 1
+   }
+  ],
+  "grupo": "C1",
+  "turnos": [],
+  "sistema": "concurso",
+  "requisitos": [],
+  "lenguas": [],
+  "teletrabajo": false,
+  "coordenadas": [],
+  "plazo": "Según la web: Cerrado",
+  "fin_plazo_estimado": "",
+  "bases_en": "",
+  "temario": []
+ }
+]
