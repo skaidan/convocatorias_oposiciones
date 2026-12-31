@@ -45,7 +45,9 @@ Tres boletines más para probar los lectores genéricos de HTML y RSS.
 - [ ] Buscar más provincias con la plataforma de Sevilla y Granada: su lector (`opencms`) solo necesita la dirección
 - [ ] León: necesita el lector con navegador, como Alicante; su web tarda mucho en cargar los anuncios
 - [ ] Agrupar los restantes por la plataforma que usan, para que un lector sirva a varios
-- [ ] Empezar por los de más población: Málaga, Cádiz, Almería, Jaén
+- [x] Cádiz (www.bopcadiz.es; la dirección antigua, .org, no responde)
+- [ ] **Málaga, Jaén y Almería: necesitan actuación manual** (comprobado el 31/12/2026). Málaga pide demostrar que no se es un programa; Jaén y Almería rechazan la conexión, quizá por venir de fuera de España. No se intenta esquivar. Probar desde una conexión en España o pedir una vía oficial. Mientras, sus convocatorias llegan por los anuncios del BOE y el BOJA, pero no sus ofertas de empleo ni sus bolsas
+- [ ] Ciudad Real: su robots.txt pide no leer los boletines (`/bops/`); necesita permiso. Albacete no responde
 - [ ] OCR para los PDF escaneados
 
 ### Fase 4. Unir anuncios del mismo proceso

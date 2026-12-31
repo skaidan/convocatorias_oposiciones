@@ -59,6 +59,8 @@ def analizar(anuncio: Anuncio, texto: str, leido: bool = True) -> Convocatoria |
 
 def _texto(cliente, fuente: dict, a: Anuncio) -> str:
     url = a.url_texto
+    if not url:
+        raise ValueError("no se localiza su texto dentro del boletín")
     if "pdf_en_ficha" in fuente:                 # la ficha solo tiene los datos; el texto está en su PDF
         for enlace in sopa_de(cliente.bytes(url)[0]).find_all("a", href=re.compile(fuente["pdf_en_ficha"])):
             return cliente.texto_documento(urljoin(url, enlace["href"]))

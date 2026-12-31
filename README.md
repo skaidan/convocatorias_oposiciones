@@ -8,7 +8,7 @@ si quieres ordenar por distancia, de dónde quieres estar cerca (`cerca_de`). El
 que encaja y avisa de lo que no, sin ocultar nada. Es orientativo: manda lo que digan las bases.
 
 **Cobertura actual: 19 de 63 boletines**: BOE, Andalucía, Aragón, Canarias, Castilla y León, Comunitat Valenciana, Extremadura, Murcia,
-País Vasco, Alicante, Ávila, Castellón, Córdoba, Gipuzkoa, Granada, Huelva, Sevilla, Soria y Valencia. Además, el CIDO, que
+País Vasco, Alicante, Ávila, Cádiz, Castellón, Córdoba, Gipuzkoa, Granada, Huelva, Sevilla, Soria y Valencia. Además, el CIDO, que
 recopila procesos selectivos de toda Cataluña: no responde a GitHub Actions, así que solo se consulta al lanzarlo desde tu ordenador. Falta
 probarlo entero:
 

@@ -246,7 +246,8 @@ fuentes:
   - id: bop-cadiz
     nombre: "BOP Cádiz"
     ambito: provincial
-    web: "http://www.bopcadiz.org"
+    web: "https://www.bopcadiz.es/"
+    adaptador: cadiz
 
   - id: bop-castellon
     nombre: "BOP Castellón"

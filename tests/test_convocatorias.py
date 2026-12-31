@@ -784,3 +784,26 @@ def test_distancia():
     from convocatorias.lugar import provincias
     for f in cargar_fuentes():
         assert f["id"] in ("boe", "cido") or provincias(Convocatoria("k", f["id"], "", "", "", "", "", "", "")), f["id"]
+
+
+def test_cadiz():
+    from convocatorias.adaptadores import cadiz
+    fila = '<a href="/boletin/Boletin-numero-{0}-del-ano-2026"><h3>Boletín número {0} del año 2026</h3> {1} diciembre 2026</a>'
+    pdf = "/export/sites/default/.boletines_pdf/2026/12_diciembre/BOP249_30-12-26.pdf#page="
+    p = "https://www.bopcadiz.es/boletin/Boletin-numero-249-del-ano-2026/"
+    c = ClienteFalso({cadiz.WEB: (fila.format(250, "jueves 31") + fila.format(249, "miércoles 30")).encode(), p: f"""
+        <a href="https://www.bopcadiz.es/x/BOP249_30-12-26.pdf">Boletín PDF</a><h3>ADMINISTRACION LOCAL</h3>
+        <p><a href="{pdf}1">448.782.- Ayuntamiento de Ubrique. Bases de una plaza de Informática.</a></p>
+        <p><a href="{pdf}2">448.802.- Ayuntamiento de Villamartín. Reglamento.</a></p>
+        <h3>DIPUTACION PROVINCIAL DE CADIZ</h3><p><a href="{pdf}7">463.592.- Área de Presidencia. Oferta de Empleo Público de 2026.</a></p>""".encode()})
+    pedidos = []
+    c.texto_documento = lambda u: pedidos.append(u) or "Bases uno. Firmado.\nNº 448.782\nReglamento, según el nº 12.\nNº 448.802\nOferta: un informático.\nNº 463.592\nPie"
+    a, b, d = cadiz.leer(c, {"id": "bop-cadiz"}, DIA)
+    assert (a.id, a.organismo, a.texto, a.url_texto) == ("2026-448.782", "Ayuntamiento de Ubrique", "Bases uno. Firmado.", "")
+    assert a.url.endswith("#page=2") and pedidos == [a.url.split("#")[0]]
+    assert (d.organismo, d.texto) == ("Diputación Provincial de Cádiz", "Oferta: un informático.")
+    assert cadiz.leer(c, {"id": "bop-cadiz"}, date(2027, 1, 1)) == []
+    with pytest.raises(ValueError):
+        cadiz.leer(c, {"id": "bop-cadiz"}, date(2026, 12, 1))
+    # si no aparece un número, ni ese anuncio ni el siguiente reciben un texto que puede no ser suyo
+    assert cadiz.repartir("a Nº 1.001 b c Nº 1.003 d Nº 1.004", ["1.001", "1.002", "1.003", "1.004"]) == {"1.001": "a", "1.004": "d"}
