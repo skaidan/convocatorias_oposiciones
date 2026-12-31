@@ -274,6 +274,12 @@ fuentes:
     nombre: "BOP Gipuzkoa"
     ambito: provincial
     web: "https://egoitza.gipuzkoa.eus/es/bog"
+    adaptador: html
+    url: "https://egoitza.gipuzkoa.eus/gao-bog/castell/bog/{d:%Y/%m/%d}/bc{d:%y%m%d}.htm"
+    documento: '/bog/{fecha}/c(?P<id>\d+)\.htm$'
+    fecha_documento: "%Y/%m/%d"
+    titulo_en: lista
+    quitar_de_titulo: '\s*\(\s*[\d.]+ KB.*$'
 
   - id: bop-girona
     nombre: "BOP Girona"
@@ -284,6 +290,9 @@ fuentes:
     nombre: "BOP Granada"
     ambito: provincial
     web: "https://www.dipgra.es/bop/"
+    adaptador: opencms
+    base: "https://bop.dipgra.es"
+    pdf_en_ficha: 'Documentos-Anuncios-en-PDF/.*\.pdf'
 
   - id: bop-guadalajara
     nombre: "BOP Guadalajara"
@@ -364,6 +373,9 @@ fuentes:
     nombre: "BOP Sevilla"
     ambito: provincial
     web: "http://www.dipusevilla.es/bop/"
+    adaptador: opencms
+    base: "https://bopsevilla.dipusevilla.es"
+    pdf_en_ficha: 'Documentos-Anuncios-en-PDF/.*\.pdf'
 
   - id: bop-soria
     nombre: "BOP Soria"
@@ -397,6 +409,7 @@ fuentes:
     nombre: "BOP Valencia"
     ambito: provincial
     web: "https://bop.dival.es/bop/drvisapi.dll"
+    adaptador: valencia
 
   - id: bop-valladolid
     nombre: "BOP Valladolid"

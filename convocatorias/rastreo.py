@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 from datetime import date
+from urllib.parse import urljoin
 
 from . import extraccion as ex
 from .adaptadores import ADAPTADORES
@@ -9,6 +11,7 @@ from .extraccion import habil
 from .filtro import clasificar, es_docente, parece_empleo, tipo_anuncio
 from .historico import Historico
 from .modelos import Anuncio, Convocatoria
+from .red import sopa_de
 
 
 @dataclass
@@ -49,6 +52,15 @@ def analizar(anuncio: Anuncio, texto: str, leido: bool = True) -> Convocatoria |
     return conv
 
 
+def _texto(cliente, fuente: dict, a: Anuncio) -> str:
+    url = a.url_texto
+    if "pdf_en_ficha" in fuente:                 # la ficha solo tiene los datos; el texto está en su PDF
+        for enlace in sopa_de(cliente.bytes(url)[0]).find_all("a", href=re.compile(fuente["pdf_en_ficha"])):
+            return cliente.texto_documento(urljoin(url, enlace["href"]))
+        raise ValueError("la ficha no enlaza el PDF")
+    return cliente.texto_documento(url)
+
+
 def rastrear(cliente, fuente: dict, historico: Historico, hoy: date) -> Resultado:
     r = Resultado(fuente, historico.dias_a_leer(fuente["id"], hoy))
     leer = ADAPTADORES[fuente["adaptador"]]
@@ -73,7 +85,7 @@ def rastrear(cliente, fuente: dict, historico: Historico, hoy: date) -> Resultad
                 continue
             texto, leido = a.texto, True
             try:
-                texto = texto or cliente.texto_documento(a.url_texto)
+                texto = texto or _texto(cliente, fuente, a)
             except Exception as e:
                 leido, fallo = False, True
                 r.errores.append(f"{a.id}: no se pudo leer ({type(e).__name__}: {str(e)[:100]})")

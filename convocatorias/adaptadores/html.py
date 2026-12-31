@@ -12,6 +12,7 @@ seccion           solo anuncios cuya ruta de encabezados case con esto
 ignorar_parrafo   párrafos que no son títulos
 titulo_en         "anterior" (párrafo previo, por defecto), "mismo" (el párrafo que contiene el enlace),
                   "parrafo" (ese mismo párrafo, enlace incluido), "enlace" (el texto del propio enlace),
+                  "lista" (listas anidadas: el texto del <li>; el organismo, el del <li> que lo contiene),
                   "enlace_anterior" o "encabezado" (el último; el organismo es el de encima)
 quitar_de_titulo  expresión regular de lo que sobra en el título
 organismo_en      "encabezado" (por defecto) o "parrafo" (el que precede al título)
@@ -86,6 +87,12 @@ def _sin_titulares(nodo) -> str:
     return " ".join(" ".join(t for t in nodo.find_all(string=True) if not t.find_parent(re.compile(r"^h[1-6]$"))).split())
 
 
+def _de_lista(nodo) -> str:
+    """Texto propio de un <li>, sin enlaces ni sublistas."""
+    return " ".join(" ".join(t for t in nodo.find_all(string=True)
+                             if not t.find_parent("a") and t.find_parent("li") is nodo).split())
+
+
 def analizar(contenido: bytes, fuente: dict, dia: date, url: str) -> list[Anuncio]:
     sopa = sopa_de(contenido)
     if fuente.get("fecha_en_pagina") and fecha_larga(dia) not in " ".join(sopa.get_text(" ").split()).lower():
@@ -127,6 +134,12 @@ def analizar(contenido: bytes, fuente: dict, dia: date, url: str) -> list[Anunci
                 suyo = _texto(nodo)
             elif titulo_en == "enlace_anterior":
                 suyo = enlace_previo
+            elif titulo_en == "lista":
+                contenedor = nodo.find_parent("li")
+                superior = contenedor and contenedor.find_parent("li")
+                if not superior:
+                    continue
+                suyo, organismo = _de_lista(contenedor), _de_lista(superior)
             elif titulo_en == "encabezado":
                 suyo = encabezados[max(encabezados)] if encabezados else ""
             elif titulo_en in ("mismo", "parrafo"):
@@ -153,7 +166,7 @@ def analizar(contenido: bytes, fuente: dict, dia: date, url: str) -> list[Anunci
             enlace = urljoin(url, href)
             salida[ident] = Anuncio(
                 fuente=fuente["id"], id=ident, titulo=suyo, fecha=dia, url=enlace, url_texto=enlace,
-                organismo=organismo if organismo_en != "encabezado" else encabezados[niveles[-1]] if niveles else "",
+                organismo=organismo if organismo_en != "encabezado" or titulo_en == "lista" else encabezados[niveles[-1]] if niveles else "",
                 seccion=ruta,
             )
     return list(salida.values())

@@ -63,6 +63,10 @@ class Cliente:
         self._ultimo = self.navegador.html(url, listo, acciones, senal)
         return self._ultimo
 
+    def con_navegador(self, url: str, guion):
+        """Para webs que hay que manejar paso a paso: guion(pagina) devuelve lo leído."""
+        return self.navegador.ejecutar(url, guion)
+
     @property
     def recibido(self) -> str:
         """Descripción de la última página, para entender una lectura vacía."""

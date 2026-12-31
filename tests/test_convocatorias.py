@@ -9,7 +9,7 @@ from datetime import date, datetime
 import pytest
 
 from convocatorias import extraccion as ex
-from convocatorias.adaptadores import boe, boja, bopv, cido, html, rss
+from convocatorias.adaptadores import boe, boja, bopv, cido, html, opencms, rss, valencia
 from convocatorias.cli import cargar_fuentes
 from convocatorias.filtro import clasificar, normalizar, parece_empleo, tipo_anuncio
 from convocatorias.historico import Historico
@@ -436,6 +436,7 @@ def web_js(tmp_path):
     (tmp_path / "marco.html").write_text("<meta charset=utf-8>" + marco, "utf-8")
     (tmp_path / "alicante.html").write_text("""<meta charset=utf-8><input type=date onchange="document.getElementById('c').innerHTML=
       '<h5>AYTO</h5><a href=/pdftotal/'+this.value.replaceAll('-','/')+'_1/2026_000001.pdf>Bolsa de empleo</a>'"><div id=c></div>""", "utf-8")
+    (tmp_path / "valencia.html").write_text(VALENCIA, "utf-8")
     manejador = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(tmp_path))
     servidor = http.server.ThreadingHTTPServer(("127.0.0.1", 0), manejador)
     threading.Thread(target=servidor.serve_forever, daemon=True).start()
@@ -536,3 +537,58 @@ def test_codificacion_sin_declarar():
     from convocatorias.red import sopa_de
     assert "Alcañiz" in sopa_de("<p>Hospital de Alcañiz, resolución</p>".encode("cp1252")).text
     assert "Alcañiz" in sopa_de("<p>Hospital de Alcañiz, resolución</p>".encode() + b"\xf1").text
+
+
+SEVILLA = """<h2><strong>BOP núm. 250</strong> del 30/12/2026</h2><p>Resultados del 1 al 2 de %d</p><ul><li><div>
+<a href="/publica/buscador-anuncios/anuncio/Oferta-00070/">Ir al detalle</a><span>30/12/2026</span><h3>Oferta de empleo público 2026</h3>
+<span>Ayuntamiento de Pruna</span><span>BOP-SE-2026-250022</span></div></li>
+<li><a href="/publica/buscador-anuncios/anuncio/Bases/">Ir al detalle</a><span>Tomares</span><h3>Bases de una plaza de Técnico Informático</h3><span>BOP-SE-2026-250023</span></li></ul>"""
+# INVENTADO: el segundo anuncio
+
+
+def test_sevilla_y_granada(tmp_path):
+    f, base = FUENTES["bop-sevilla"], "https://bopsevilla.dipusevilla.es/publica/"
+    url = base + "consulta-de-bops/buscador/BOP-30-12-2026/"
+    a, b = opencms.analizar((SEVILLA % 2).encode(), f, DIA, url)
+    assert (a.id, a.titulo, a.organismo) == ("BOP-SE-2026-250022", "Oferta de empleo público 2026", "Ayuntamiento de Pruna")
+    assert b.organismo == "Tomares" and b.url == base + "buscador-anuncios/anuncio/Bases/"
+    with pytest.raises(ValueError):
+        opencms.analizar((SEVILLA % 42).encode(), f, DIA, url)
+    assert opencms.analizar("<h2>Página no encontrada</h2>".encode(), f, DIA, url) == []
+    pdf = '<a href="/export/sites/bop/.galleries/Documentos-Anuncios-en-PDF/x.pdf">PDF</a>'
+    c = ClienteFalso({url: (SEVILLA % 2).encode(), b.url: pdf.encode(), a.url: b"<p>sin pdf</p>",
+                      "https://bopsevilla.dipusevilla.es/export/sites/bop/.galleries/Documentos-Anuncios-en-PDF/x.pdf":
+                      b"<p>Una plaza de Tecnico Informatico por oposicion libre.</p>"})
+    r = rastrear(c, f, Historico(tmp_path / "h.json"), DIA)
+    assert [x.clave for x in r.nuevas] == ["bop-sevilla:BOP-SE-2026-250023"] and "no enlaza el PDF" in r.errores[0]
+
+
+def test_gipuzkoa():
+    h = """<h2>Boletín 30-12-2026, Número 248</h2><ul><li><p>3. ADMINISTRACIÓN LOCAL</p><ul><li>AYUNTAMIENTO DE LASARTE-ORIA<ul><li>
+    Aprobación de la oferta de empleo público de 2026. <span><a href="../../../../../castell/bog/2026/12/30/c2608494.htm">HTML</a></span>
+    <span><a href="../../../../../castell/bog/2026/12/30/c2608494.pdf">PDF</a>( 87 KB - 6 Pág. )</span></li></ul></li></ul></li></ul>""".encode()
+    f = FUENTES["bop-gipuzkoa"]
+    url = f["url"].format(d=DIA)
+    assert url == "https://egoitza.gipuzkoa.eus/gao-bog/castell/bog/2026/12/30/bc261230.htm"
+    [a] = html.analizar(h, f, DIA, url)
+    assert (a.id, a.organismo, a.titulo) == ("2608494", "AYUNTAMIENTO DE LASARTE-ORIA", "Aprobación de la oferta de empleo público de 2026.")
+    assert a.url == "https://egoitza.gipuzkoa.eus/gao-bog/castell/bog/2026/12/30/c2608494.htm"
+
+
+def test_valencia(web_js):
+    """Web de pega con 128 anuncios, como el día 30: hay que cambiar de idioma, buscar y pasar de página."""
+    cliente, base = web_js
+    f = {**FUENTES["bop-valencia"], "url": base + "valencia.html"}
+    r = valencia.leer(cliente, f, DIA)
+    assert len(r) == 128
+    assert (r[0].id, r[0].organismo) == ("2026/1", "Ayuntamiento de Ayora")
+    assert r[0].url == "https://bop.dival.es/bop/downloads?anuncioNumReg=2026/1&lang=es"
+    assert valencia.leer(cliente, f, date(2026, 12, 25)) == []
+
+
+VALENCIA = """<meta charset=utf-8><a href="#" onclick="document.getElementById('f').innerHTML=F;return false">CAS</a><div id=f><label>Des de<input></label></div><div id=r></div>
+<script>const F='<label>Desde<input id=d></label><label>Hasta<input id=h></label><button onclick="buscar()">x Buscar</button><button>Limpiar</button>';
+let p=0,n=25,d='';function buscar(){d=document.getElementById('h').value;p=0;if(d.startsWith('30'))setTimeout(pinta,300)}
+function pinta(){let s='<div>miércoles 30 de diciembre de 2026</div><nav><a href="#" aria-label="Next Page" onclick="p++;setTimeout(pinta,200);return false">N</a><select aria-label="Rows Per Page" onchange="n=+this.value;p=0;setTimeout(pinta,200)"><option>25</option><option '+(n==100?'selected':'')+'>100</option></select><span>Mostrando del '+(p*n+1)+' al '+Math.min(128,p*n+n)+' de 128</span></nav>';
+for(let i=p*n+1;i<=Math.min(128,p*n+n);i++)s+='<div><div><div><a href="#">Anuncio del Ayuntamiento de Ayora sobre la aprobación número '+i+'.</a></div><span>Nº registro: 2026/'+i+' Fecha publicación: <a href="#">30/12/2026</a></span></div><div><a href="#">Ver HTML</a></div></div>';
+document.getElementById('r').innerHTML=s}</script>"""

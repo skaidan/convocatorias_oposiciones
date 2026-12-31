@@ -61,6 +61,15 @@ class Navegador:
         finally:
             pagina.close()
 
+    def ejecutar(self, url: str, guion, espera: float = 30):
+        pagina = self._abrir().new_page(locale="es-ES", timezone_id="Europe/Madrid")
+        try:
+            pagina.set_default_timeout(espera * 1000)
+            pagina.goto(url, wait_until="domcontentloaded")
+            return guion(pagina)
+        finally:
+            pagina.close()
+
     @staticmethod
     def _contenido(pagina) -> str:
         partes = []
