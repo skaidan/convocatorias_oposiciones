@@ -24,6 +24,8 @@ class Cliente:
         self.pausa, self.espera, self._ultima = pausa, espera, 0.0
         self.navegador = Navegador()
         self._memoria: dict[str, tuple[bytes, str]] = {}
+        self._caidas: dict[str, Exception] = {}  # no se repite la espera por la misma dirección
+        self._ultimo = b""
         self.sesion = requests.Session()
         self.sesion.headers["User-Agent"] = AGENTE
         politica = Retry(total=reintentos, backoff_factor=2, status_forcelist=(429, 500, 502, 503, 504))
@@ -33,24 +35,41 @@ class Cliente:
     def bytes(self, url: str, acepta: str = "*/*") -> tuple[bytes, str]:
         # Índices que se piden una vez por día leído: RSS, calendarios, listados
         if url in self._memoria:
+            self._ultimo = self._memoria[url][0]
             return self._memoria[url]
+        if url in self._caidas:
+            raise self._caidas[url]
         falta = self.pausa - (time.monotonic() - self._ultima)
         if falta > 0:
             time.sleep(falta)
         try:
             r = self.sesion.get(url, timeout=self.espera, headers={"Accept": acepta})
+        except requests.exceptions.ConnectionError as e:
+            self._caidas[url] = e
+            raise
         finally:
             self._ultima = time.monotonic()
         if r.status_code == 404:
             raise NoExiste(url)
         r.raise_for_status()
+        self._ultimo = r.content
         respuesta = r.content, r.headers.get("Content-Type", "")
         if len(self._memoria) < 200 and len(r.content) < 2_000_000:
             self._memoria[url] = respuesta
         return respuesta
 
     def html_con_navegador(self, url: str, listo: re.Pattern, acciones: list[dict], senal: str = "") -> bytes:
-        return self.navegador.html(url, listo, acciones, senal)
+        self._ultimo = b""
+        self._ultimo = self.navegador.html(url, listo, acciones, senal)
+        return self._ultimo
+
+    @property
+    def recibido(self) -> str:
+        """Descripción de la última página, para entender una lectura vacía."""
+        sopa = sopa_de(self._ultimo)
+        titulo = " ".join(sopa.title.get_text().split())[:60] if sopa.title else "sin título"
+        return (f"página recibida: «{titulo}», {len(self._ultimo)} bytes, {len(sopa.find_all('a', href=True))} enlaces, "
+                f"{len(sopa.find_all(re.compile('^h[1-6]$')))} encabezados")
 
     def cerrar(self) -> None:
         self.navegador.cerrar()
@@ -60,6 +79,14 @@ class Cliente:
         """Texto plano de un documento PDF, XML del BOE o HTML."""
         contenido, tipo = self.bytes(url)
         return a_texto(contenido, tipo)
+
+
+def sopa_de(contenido: bytes) -> BeautifulSoup:
+    """Algunas webs declaran una codificación y usan otra: si es UTF-8 válido, es UTF-8."""
+    try:
+        return BeautifulSoup(contenido.decode("utf-8"), "lxml")
+    except UnicodeDecodeError:
+        return BeautifulSoup(contenido, "lxml")
 
 
 def a_texto(contenido: bytes, tipo: str = "") -> str:
@@ -72,7 +99,7 @@ def a_texto(contenido: bytes, tipo: str = "") -> str:
         return texto
     if contenido.lstrip()[:200].find(b"<documento") >= 0:
         return texto_boe(contenido)
-    sopa = BeautifulSoup(contenido, "lxml")
+    sopa = sopa_de(contenido)
     for t in sopa(["script", "style", "nav", "header", "footer"]):
         t.decompose()
     return sopa.get_text("\n", strip=True)

@@ -62,7 +62,11 @@ def rastrear(cliente, fuente: dict, historico: Historico, hoy: date) -> Resultad
             continue
         r.anuncios += len(anuncios)
         if not anuncios and dia < hoy and habil(dia) and fuente.get("diario", True):
-            r.avisos.append(f"{dia:%d/%m}: 0 anuncios en día laborable")
+            if fuente.get("solo_ultimo"):
+                if historico.leido_hasta.get(fuente["id"], "") < dia.isoformat():
+                    r.avisos.append(f"{dia:%d/%m}: no leído, la fuente solo ofrece el último boletín")
+            else:
+                r.avisos.append(f"{dia:%d/%m}: 0 anuncios en día laborable ({getattr(cliente, 'recibido', '')})")
         for a in anuncios:
             if not historico.es_nueva(a.clave) or not (fuente.get("solo_empleo") or parece_empleo(a.titulo)):
                 continue

@@ -14,10 +14,9 @@ titulo_en         "anterior" (párrafo previo, por defecto), "mismo" (el párraf
                   "parrafo" (ese mismo párrafo, enlace incluido), "enlace" (el texto del propio enlace),
                   "enlace_anterior" o "encabezado" (el último; el organismo es el de encima)
 quitar_de_titulo  expresión regular de lo que sobra en el título
-organismo_en      "encabezado" (por defecto), "parrafo" (el que precede al título) o "suelto" (texto sin etiqueta propia)
+organismo_en      "encabezado" (por defecto) o "parrafo" (el que precede al título)
 navegador         la web necesita JavaScript. Con `acciones` para llegar al día (admiten formatos de fecha)
-                  y `senal`, un texto que demuestra que la página cargó. `sin_boletin`: texto con el que la web
-                  avisa de que ese día no hay, para no agotar la espera
+                  y `senal`, un texto que demuestra que la página cargó
 id_con_anio       antepone el año, si la numeración se reinicia cada enero
 """
 from __future__ import annotations
@@ -26,11 +25,10 @@ import re
 from datetime import date
 from urllib.parse import urljoin
 
-from bs4 import BeautifulSoup, NavigableString
 
 from ..extraccion import MESES
 from ..modelos import Anuncio
-from ..red import NoExiste
+from ..red import NoExiste, sopa_de
 from . import rss
 
 
@@ -58,7 +56,7 @@ def leer(cliente, fuente: dict, dia: date) -> list[Anuncio]:
             if paso is None:
                 salida |= {a.id: a for a in analizar(contenido, fuente, dia, url)}
             else:
-                siguientes += [urljoin(url, a["href"]) for a in BeautifulSoup(contenido, "lxml").find_all("a", href=True)
+                siguientes += [urljoin(url, a["href"]) for a in sopa_de(contenido).find_all("a", href=True)
                                if re.search(paso, a["href"])]
         urls = list(dict.fromkeys(siguientes))
     return list(salida.values())
@@ -73,8 +71,6 @@ def _listo(fuente: dict, dia: date) -> re.Pattern:
     listo = patron_documento(fuente, dia).pattern
     if fuente.get("fecha_en_pagina"):
         listo = rf"(?s)\A(?=.*?{fecha_larga(dia)}).*?{listo}"
-    if fuente.get("sin_boletin"):
-        listo += "|" + fuente["sin_boletin"]
     return re.compile(listo)
 
 
@@ -83,25 +79,15 @@ def fecha_larga(dia: date) -> str:
 
 
 def _texto(nodo) -> str:
-    return re.sub(r"^- ", "", " ".join(nodo.get_text(" ", strip=True).split()))
+    return re.sub(r"^- | (?=[,.;:])", "", " ".join(nodo.get_text(" ", strip=True).split()))
 
 
 def _sin_titulares(nodo) -> str:
     return " ".join(" ".join(t for t in nodo.find_all(string=True) if not t.find_parent(re.compile(r"^h[1-6]$"))).split())
 
 
-def _texto_suelto(titulo, patron: re.Pattern) -> str:
-    """Último texto sin etiqueta propia entre el documento anterior y este título."""
-    for x in titulo.previous_elements:
-        if getattr(x, "name", None) == "a" and patron.search(x.get("href", "")):
-            break
-        if type(x) is NavigableString and re.search(r"[^\W\d_]{3}", x) and not x.find_parent(re.compile(r"^(a|p|h[1-6]|strong|script|style)$")):
-            return " ".join(x.split())
-    return ""
-
-
 def analizar(contenido: bytes, fuente: dict, dia: date, url: str) -> list[Anuncio]:
-    sopa = BeautifulSoup(contenido, "lxml")
+    sopa = sopa_de(contenido)
     if fuente.get("fecha_en_pagina") and fecha_larga(dia) not in " ".join(sopa.get_text(" ").split()).lower():
         return []                                # ese día no hubo boletín
     # La fecha dentro del patrón evita tomar por bueno el "último boletín" que
@@ -129,8 +115,6 @@ def analizar(contenido: bytes, fuente: dict, dia: date, url: str) -> list[Anunci
             if texto and not nodo.find("a") and not ignorar.search(texto):
                 titulo = texto
                 parrafos.append(texto)
-                if organismo_en == "suelto":
-                    organismo = _texto_suelto(nodo, patron) or organismo
         else:
             href = "".join(nodo.get("href", "").split())
             m = patron.search(href)

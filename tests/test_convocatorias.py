@@ -479,7 +479,7 @@ def test_docm():
     url = "https://docm.jccm.es/docm/cambiarBoletin.do?fecha=20261230"
     [a] = html.analizar(h, FUENTES["docm"], DIA, url)
     assert (a.id, a.organismo) == ("2026_9241", "Servicio de Salud")
-    assert a.titulo == "Concurso de Traslados. Resolución de 22/12/2026 , de la Secretaría General."
+    assert a.titulo == "Concurso de Traslados. Resolución de 22/12/2026, de la Secretaría General."
     assert html.analizar(h, FUENTES["docm"], date(2026, 12, 29), url) == []
 
 
@@ -496,23 +496,26 @@ def test_bor():
     assert html._listo(FUENTES["bor"], DIA).search(fecha + h) and not html._listo(FUENTES["bor"], DIA).search(h)
 
 
-BORM = """<h1>Boletín Oficial de la Región de Murcia Nº 299, martes 29 de diciembre de 2026</h1><h4>I. Comunidad Autónoma</h4><h5>2. Autoridades y Personal</h5>
-<div>Consejería de Medio Ambiente</div><div>Universidad de Murcia</div><strong>6552</strong><div><p>Resolución uno.</p><p></p>
-<a href="#/home/anuncio/29-12-2026/6552">VER ANUNCIO</a><a href="/services/anuncio/ano/2026/numero/6552/txt?id=1">Descargar TXT</a>
-<a href="/services/anuncio/ano/2026/numero/6552/pdf?id=1">Descargar PDF (2 páginas)</a></div>
-<strong>6553</strong><div><p>Resolución dos.</p><a href="/services/anuncio/ano/2026/numero/6553/pdf?id=2">PDF</a></div>
-<h4>IV. Administración Local</h4><div>La Unión</div><strong>6598</strong><div><p>Bases de una plaza.</p><a href="/services/anuncio/ano/2026/numero/6598/pdf?id=3">PDF</a></div>"""
-
-
 def test_borm():
-    f, martes = FUENTES["borm"], date(2026, 12, 29)
-    r = html.analizar(BORM.encode(), f, martes, "https://www.borm.es/#/home/sumario/29-12-2026")
-    assert [(a.id, a.organismo, a.titulo) for a in r] == [
-        ("2026-6552", "Universidad de Murcia", "Resolución uno."), ("2026-6553", "Universidad de Murcia", "Resolución dos."),
-        ("2026-6598", "La Unión", "Bases de una plaza.")]
-    assert r[0].url == "https://www.borm.es/services/anuncio/ano/2026/numero/6552/pdf?id=1"
-    assert html._listo(f, martes).search(BORM) and html._listo(f, DIA).search("Lo que usted busca no ha sido encontrado")
-    assert not html._listo(f, martes).search(BORM.replace("299, martes 29 de diciembre de 2026", ","))
+    f, h = FUENTES["borm"], """<rss version="2.0"><channel><title>Boletín</title><pubDate>Thu, 31 Dec 2026 00:00:00 +0100</pubDate><item>
+    <title><![CDATA[6673 Bases de una plaza (libre). (38 página/s - 744.78KB)]]></title><link><![CDATA[https://www.borm.es/services/anuncio/847357/pdf]]></link>
+    <description><![CDATA[La Unión]]></description><pubDate><![CDATA[Thu, 31 Dec 2026 00:00:00 +0100]]></pubDate>
+    <guid isPermaLink="true"><![CDATA[https://www.borm.es/services/anuncio/847357/pdf]]></guid><category><![CDATA[IV. Administración Local]]></category></item></channel></rss>""".encode()
+    [a] = rss.analizar(h, f, date(2026, 12, 31))
+    assert (a.titulo, a.organismo, a.seccion) == ("Bases de una plaza (libre).", "La Unión", "IV. Administración Local")
+
+
+def test_avisa_de_lo_que_no_pudo_leer(tmp_path):
+    f, historico = FUENTES["borm"], Historico(tmp_path / "h.json")
+    c = ClienteFalso({f["url"]: b"<rss><channel></channel></rss>"})
+    assert "solo ofrece el" in rastrear(c, f, historico, date(2026, 12, 31)).avisos[0]
+    assert not rastrear(c, f, historico, date(2026, 12, 31)).avisos      # ese día ya se dio por leído
+
+
+def test_bopv_con_acentos_mal_declarados():
+    pagina = b'<meta charset="iso-8859-1">' + _bopv(249, "mi\u00e9rcoles 30 de diciembre de 2026")
+    assert bopv.cabecera(pagina) == (249, DIA)
+    assert bopv.cabecera(_bopv(249, "mi\u00e9rcoles 30 de diciembre de 2026").decode().encode("latin-1")) == (249, DIA)
 
 
 def _bopv(n, fecha, enlace="2605487a.shtml"):

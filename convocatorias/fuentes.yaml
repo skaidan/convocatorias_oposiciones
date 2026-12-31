@@ -126,16 +126,11 @@ fuentes:
     nombre: "BORM (Murcia)"
     ambito: autonomico
     web: "https://www.borm.es/#/home/"
-    adaptador: html
-    navegador: true
-    url: "https://www.borm.es/#/home/sumario/{d:%d-%m-%Y}"
-    documento: '/anuncio/ano/{fecha}/numero/(?P<id>\d+)/pdf'
-    fecha_documento: "%Y"
-    id_con_anio: true
-    fecha_en_pagina: true
-    organismo_en: suelto
-    sin_boletin: "Lo que usted busca no ha sido encontrado"
-    senal: 'no ha sido encontrado|/anuncio/ano/\d+/numero/\d+/pdf'
+    adaptador: rss
+    url: "https://www.borm.es/rss/boletin.xml"
+    solo_ultimo: true
+    quitar_de_titulo: '^\d+\s+|\s*\(\d+ página/s[^)]*\)$'
+    organismo_en_descripcion: true
 
   - id: bon
     nombre: "BON (Navarra)"

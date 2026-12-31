@@ -57,7 +57,7 @@ RUIDO = re.compile(
     r"|conocimientos (?:basicos )?de informatica|informatica basica|tratamiento informatic\w+"
 )
 CORTE_TEMARIO = re.compile(r"\n\s*(?:anexo[^\n]{0,40}\n?[^\n]{0,20})?(?:temario|temari|programa)\b[^\n]{0,60}\n")
-DOCENTE = re.compile(r"profesor|professor|catedratic|cuerpos docentes|docente|profesorado")
+DOCENTE = re.compile(r"profesor|professor|catedratic|docente|titulares? de universidad|profesorado")
 
 TIPOS = (
     ("anulacion", r"deja\w* sin efecto|anula|desist|suspende"),

@@ -9,24 +9,22 @@ from datetime import date, timedelta
 
 from ..extraccion import MESES
 from ..modelos import Anuncio
-from ..red import NoExiste
+from ..red import NoExiste, sopa_de
 from . import html
 
 BASE = "https://www.euskadi.eus/web01-bopv/es/bopv2/datos/"
-CABECERA = re.compile(r"Sumario\s+n\.\s*º\s*(\d+),\s*\w+\s+(\d+)\s+de\s+(\w+)\s+de\s+(\d{4})", re.I)
+CABECERA = re.compile(r"Sumario\s+n\D{1,12}(\d+)\D+?(\d+)\s+de\s+(\w+)\s+de\s+(\d{4})", re.I)
 
 
 def cabecera(contenido: bytes) -> tuple[int, date] | None:
-    from bs4 import BeautifulSoup
-
-    m = CABECERA.search(" ".join(BeautifulSoup(contenido, "lxml").get_text(" ").split()))
+    m = CABECERA.search(" ".join(sopa_de(contenido).get_text(" ").split()))
     return (int(m[1]), date(int(m[4]), MESES.index(m[3].lower()) + 1, int(m[2]))) if m else None
 
 
 def leer(cliente, fuente: dict, dia: date) -> list[Anuncio]:
     ultimo = cabecera(cliente.bytes(BASE + "Ultimo.shtml")[0])
     if not ultimo:
-        raise ValueError("El BOPV ha cambiado de formato: no aparece el número del último sumario")
+        raise ValueError("El BOPV ha cambiado de formato: no aparece el número del último sumario; " + cliente.recibido)
     numero, fecha = ultimo
     if fecha < dia:
         return []

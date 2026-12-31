@@ -56,11 +56,15 @@ def analizar(contenido: bytes, fuente: dict, dia: date) -> list[Anuncio]:
         titulo = campo("title")
         if fuente.get("organismo_en_titulo"):    # "AYUNTAMIENTO DE X - 2625/26"; el asunto va en la descripción
             organismo, titulo = re.sub(r"\s+-\s+\d+/\d+$", "", titulo), ""
+        if "quitar_de_titulo" in fuente:
+            titulo = re.sub(fuente["quitar_de_titulo"], "", titulo)
         detalle = BeautifulSoup(campo("description", "summary"), "lxml").get_text(" ", strip=True)
+        if fuente.get("organismo_en_descripcion"):
+            organismo, detalle = detalle, ""
         salida.append(Anuncio(
             fuente=fuente["id"], id=ident or enlace,
             titulo=" ".join(f"{titulo}. {detalle}".split()) .lstrip(". ") if detalle and detalle != titulo else titulo,
-            fecha=dia, url=enlace, url_texto=enlace, organismo=organismo,
+            fecha=dia, url=enlace, url_texto=enlace, organismo=organismo, seccion=campo("category"),
         ))
     if sin_fecha:
         raise ValueError(f"{sin_fecha} entradas del RSS sin fecha legible")
