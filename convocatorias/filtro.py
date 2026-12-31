@@ -39,7 +39,8 @@ PUESTO = re.compile(
     r"|\binformati(?:c[oa]?s?(?:/[oa]s?)?|ques)\b(?= *(?:[,.;)]|$|municipal|\())"
     r"|\bprogramador\w*|\banalista\w*[ -](?:programador|de sistemas|de aplicaciones|funcional)\w*"
     r"|\bdesarrollador\w*|\badministrador\w* de (?:sistemas|redes|bases de datos)"
-    r"|\btecnic\w*(?:/\w+)? (?:de|en) (?:sistemas|redes)\b)"
+    r"|\btecnic\w*(?:/\w+)? (?:de|en) (?:sistemas|redes)\b"
+    r"|\b(?:software|web|full[ -]?stack|front[ -]?end|back[ -]?end|devops|data|cloud|cybersecurity|systems) (?:developer|engineer|scientist|analyst|architect|administrator)s?\b)"
 )
 CONTEXTO = re.compile(
     r"\b(?:plaza|placa|puesto|lloc|posto|lanpostu|convoca|proceso selectiv|proces selectiu|bolsa|borsa|poltsa"

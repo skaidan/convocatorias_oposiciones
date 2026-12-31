@@ -723,3 +723,8 @@ def test_catalan_informatiques():
     assert clasificar("1 plaça de Tècnic especialista en aplicacions informàtiques")[0] == "alta"
     assert clasificar("1 plaça d'Informàtic")[0] == "alta"
     assert clasificar("Auxiliar administratiu", "Bases de la convocatòria. Coneixement de les eines i mitjans informàtics.") is None
+
+
+def test_titulos_en_ingles():
+    assert clasificar("1 plaça de Software Developer (Python/Django) - Genomic Laboratory Information Management System")[0] == "alta"
+    assert clasificar("1 plaça de Technologist at the Signal and Information Processing for Sensing Systems Research Group") is None
