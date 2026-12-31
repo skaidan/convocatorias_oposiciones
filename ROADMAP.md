@@ -38,14 +38,14 @@ Tres boletines más para probar los lectores genéricos de HTML y RSS.
 - [x] Castellón y Huelva (solo ofrece el último boletín, y solo títulos)
 - [ ] **Girona, Toledo y Las Palmas: necesitan permiso.** Los lectores funcionan, pero su robots.txt pide que los programas no los lean. Contacto de Girona: bop@ddgi.cat. Con el permiso, basta quitar `vetada: true` en fuentes.yaml y añadir la dirección a `CON_PERMISO` en red.py
 - [ ] Alicante, Huelva y DOGV: pedir permiso para abrir también los documentos. El catálogo de la Generalitat Valenciana no ofrece el DOGV
-- [ ] Barcelona: tiene RSS oficial como datos abiertos (http://www.diba.cat/cido/rss/bopbdiari.xml, CC BY 4.0), pero no carga desde aquí. Probar desde una conexión en España, como el CIDO
+- [ ] Barcelona: lector del RSS oficial hecho, sin ver el formato real. No responde a GitHub Actions. Al lanzarlo desde España guarda una muestra en `datos/muestras/`; con ella se ajusta. Solo ofrece el boletín del día
 - [ ] Castilla y León: valorar también sus datos abiertos de empleo público, con plazas y fechas ya separadas (conjunto `convocatorias-de-empleo-publico`)
 - [ ] Las Palmas: separar los anuncios dentro del PDF del boletín entero, para no perder los que no nombran el puesto en el título
 - [ ] **Bizkaia y A Coruña: necesitan actuación manual**, como Madrid y Galicia. Bizkaia pide resolver un código de imagen y no se va a esquivar; A Coruña no carga desde el entorno de desarrollo. Hace falta el sumario de un día guardado como página web, o encontrar otra vía oficial
 - [ ] Buscar más provincias con la plataforma de Sevilla y Granada: su lector (`opencms`) solo necesita la dirección
 - [ ] León: necesita el lector con navegador, como Alicante; su web tarda mucho en cargar los anuncios
 - [ ] Agrupar los restantes por la plataforma que usan, para que un lector sirva a varios
-- [ ] Empezar por los de más población: Barcelona, Málaga, Cádiz
+- [ ] Empezar por los de más población: Málaga, Cádiz
 - [ ] OCR para los PDF escaneados
 
 ### Fase 4. Unir anuncios del mismo proceso

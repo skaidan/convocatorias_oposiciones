@@ -4,8 +4,13 @@ Busca cada día plazas públicas de informática en los boletines oficiales de E
 genera un informe solo con lo que no había salido antes.
 
 **Cobertura actual: 19 de 63 boletines**: BOE, Andalucía, Aragón, Canarias, Castilla y León, Comunitat Valenciana, Extremadura, Murcia,
-País Vasco, Alicante, Ávila, Castellón, Córdoba, Gipuzkoa, Granada, Huelva, Sevilla, Soria y Valencia. Además, el CIDO para Cataluña, sin
-probar todavía: no responde a GitHub Actions, así que solo se consulta al lanzarlo desde tu ordenador.
+País Vasco, Alicante, Ávila, Castellón, Córdoba, Gipuzkoa, Granada, Huelva, Sevilla, Soria y Valencia. Además, el BOP de Barcelona
+y el CIDO (procesos selectivos de toda Cataluña), sin probar todavía: no responden a GitHub Actions, así que solo se consultan al lanzarlo desde
+tu ordenador. Del de Barcelona solo se puede leer el boletín del mismo día. Para probarlos:
+
+```bash
+python lanzar.py --sincronizar --fuente bop-barcelona --fuente cido
+```
 
 **El programa respeta el `robots.txt` de cada web**, el fichero donde se pide qué no deben leer los programas:
 

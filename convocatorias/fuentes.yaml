@@ -227,6 +227,7 @@ fuentes:
     adaptador: rss                               # datos abiertos de la Diputación, CC BY 4.0
     url: "http://www.diba.cat/cido/rss/bopbdiari.xml"
     fecha_del_canal: true
+    solo_local: true                             # no responde a GitHub Actions (31/12/2026)
     solo_ultimo: true                            # el RSS solo tiene el boletín del día
     guardar_muestra: true                        # formato sin ver todavía: quitar cuando esté comprobado
 
