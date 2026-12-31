@@ -26,10 +26,11 @@ Tres boletines más para probar los lectores genéricos de HTML y RSS.
 - [ ] Ejecutar `python lanzar.py sondear` desde una conexión en España y comparar
 - [x] BOCYL, BOC (Canarias), DOE, BOIB, BOJA, DOGV, BOA, DOCM, BORM, BOPV
 - [ ] Cataluña: lector del CIDO programado según su documentación, sin probar con datos reales. Ni el CIDO ni el DOGC responden desde GitHub Actions
-- [ ] Uniprovinciales, porque cubren también sus municipios: BOCM, BOPA, BOC (Cantabria), BOR, BON
+- [ ] **BOCM (Madrid) y DOG (Galicia): necesitan actuación manual.** Sus webs no cargan desde el entorno de desarrollo, así que no se ha podido ver su formato. Hace falta que alguien abra el sumario de un día de cada una, lo guarde como página web y lo aporte para programar el lector
+- [ ] Uniprovinciales, porque cubren también sus municipios: BOPA, BOC (Cantabria), BOR, BON
 - [ ] BOR (La Rioja): su web responde a GitHub Actions con un control antibots y no ofrece RSS ni datos abiertos conocidos. No se intenta esquivar; buscar otra vía oficial
 - [ ] BORM: leer también los suplementos
-- [ ] Resto: DOG, BOCCE, BOME
+- [ ] Resto: BOCCE, BOME
 
 ### Fase 3. Boletines provinciales
 - [x] Córdoba, Ávila, Soria, Alicante
