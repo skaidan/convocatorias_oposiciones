@@ -1,0 +1,51 @@
+[
+ {
+  "clave": "bop-valencia:2026/15846",
+  "fuente": "bop-valencia",
+  "titulo": "Anuncio del Ayuntamiento de Manises sobre la aprobación de la relación definitiva de personas admitidas y excluidas de la convocatoria para la cobertura en propiedad de una plaza de ingeniero/a técnico/a de obras públicas. Convocatoria 2774083T.",
+  "organismo": "Ayuntamiento de Manises",
+  "fecha_publicacion": "2026-12-30",
+  "url": "https://bop.dival.es/bop/downloads?anuncioNumReg=2026/15846&lang=es",
+  "tipo": "tramite",
+  "confianza": "revisar",
+  "motivo": "Jefa del Servicio TIC",
+  "docente": false,
+  "texto_leido": true,
+  "plazas": [],
+  "grupo": "A2",
+  "turnos": [],
+  "sistema": "oposición",
+  "requisitos": [],
+  "plazo": "",
+  "fin_plazo_estimado": "",
+  "bases_en": "",
+  "temario": []
+ },
+ {
+  "clave": "bop-valencia:2026/15871",
+  "fuente": "bop-valencia",
+  "titulo": "Anuncio del Ayuntamiento de València sobre el acuerdo de adscripción definitiva de un puesto de trabajo, una vez finalizada la convocatoria para su provisión por el sistema de concurso de méritos.",
+  "organismo": "Ayuntamiento de València",
+  "fecha_publicacion": "2026-12-30",
+  "url": "https://bop.dival.es/bop/downloads?anuncioNumReg=2026/15871&lang=es",
+  "tipo": "convocatoria",
+  "confianza": "alta",
+  "motivo": "Jefatura Sección (TD), categoría Informático",
+  "docente": false,
+  "texto_leido": true,
+  "plazas": [
+   {
+    "descripcion": "Jefatura Sección (TD), categoría Informático",
+    "numero": 1
+   }
+  ],
+  "grupo": "",
+  "turnos": [],
+  "sistema": "concurso",
+  "requisitos": [],
+  "plazo": "",
+  "fin_plazo_estimado": "",
+  "bases_en": "",
+  "temario": []
+ }
+]

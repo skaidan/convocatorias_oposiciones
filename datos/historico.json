@@ -13,7 +13,7 @@
   "bop-granada": "2026-12-31",
   "bop-sevilla": "2026-12-31",
   "bop-soria": "2026-12-31",
-  "bop-valencia": "2026-12-30",
+  "bop-valencia": "2026-12-31",
   "bopv": "2026-12-31",
   "bor": "2026-12-31",
   "borm": "2026-12-31",
@@ -141,6 +141,16 @@
   "bop-sevilla:BOP-SE-2026-250024": {
    "titulo": "Oferta de empleo público 2026",
    "url": "https://bopsevilla.dipusevilla.es/publica/buscador-anuncios/anuncio/Oferta-de-empleo-publico-2026-00069/",
+   "visto": "2026-12-31"
+  },
+  "bop-valencia:2026/15846": {
+   "titulo": "Anuncio del Ayuntamiento de Manises sobre la aprobación de la relación definitiva de personas admitidas y excluidas de la convocatoria para la cobertura en propiedad de una plaza de ingeniero/a técnico/a de obras públicas. Convocatoria 2774083T.",
+   "url": "https://bop.dival.es/bop/downloads?anuncioNumReg=2026/15846&lang=es",
+   "visto": "2026-12-31"
+  },
+  "bop-valencia:2026/15871": {
+   "titulo": "Anuncio del Ayuntamiento de València sobre el acuerdo de adscripción definitiva de un puesto de trabajo, una vez finalizada la convocatoria para su provisión por el sistema de concurso de méritos.",
+   "url": "https://bop.dival.es/bop/downloads?anuncioNumReg=2026/15871&lang=es",
    "visto": "2026-12-31"
   },
   "bop-valencia:2026/16058": {
