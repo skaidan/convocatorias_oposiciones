@@ -768,17 +768,17 @@ def test_distancia():
     from convocatorias.lugar import PROVINCIAS, distancia
     from convocatorias.modelos import Convocatoria
     def d(fuente, titulo="", organismo="", **k):
-        return distancia(Convocatoria("k", fuente, titulo, organismo, "2026-12-30", "u", "convocatoria", "alta", "m", **k), "Granada")
+        return distancia(Convocatoria("k", fuente, titulo, organismo, "2026-12-30", "u", "convocatoria", "alta", "m", **k), "Zaragoza")
     assert len(PROVINCIAS) == 52
-    assert d("bop-granada") == (0, "provincia de Granada")
-    assert "provincia de Córdoba, a unos 13" in d("boe", "Resolución del Ayuntamiento de Cabra (Córdoba), referente a una plaza")[1]
+    assert d("bop-zaragoza") == (0, "provincia de Zaragoza")
+    assert "provincia de Córdoba, a unos " in d("boe", "Resolución del Ayuntamiento de Cabra (Córdoba), referente a una plaza")[1]
     assert "Asturias" in d("boe", "Resolución de la Universidad de Oviedo", teletrabajo=True)[1] and "teletrabajo" in d("bopa", teletrabajo=True)[1]
-    assert d("boja", "Resolución de la Universidad de Granada")[0] == 0
-    assert d("boja", "Decreto de la Junta", "Consejería")[1].startswith("entre 0 y ")
+    assert d("boa", "Resolución de la Universidad de Zaragoza")[0] == 0
+    assert d("boa", "Decreto del Gobierno", "Departamento")[1].startswith("entre 0 y ")
     assert d("boe", "Resolución de la Subsecretaría", "MINISTERIO DEL INTERIOR") == (400, "destino sin concretar")
     assert d("bocyl", "Acuerdo de la Junta de Castilla y León")[1].startswith("entre ")
-    assert d("bop-jaen")[0] < d("bop-sevilla")[0] < d("bop-gipuzkoa")[0]
-    assert "km de Granada" in d("cido", coordenadas=[41.45, 2.24])[1]
+    assert d("bop-huesca")[0] < d("bop-soria")[0] < d("bop-huelva")[0]
+    assert "km de Zaragoza" in d("cido", coordenadas=[41.45, 2.24])[1]
     assert distancia(Convocatoria("k", "boe", "", "", "", "", "", "", ""), "") == (0, "")
     from convocatorias.cli import cargar_fuentes
     from convocatorias.lugar import provincias

@@ -45,7 +45,7 @@ Tres boletines más para probar los lectores genéricos de HTML y RSS.
 - [ ] Buscar más provincias con la plataforma de Sevilla y Granada: su lector (`opencms`) solo necesita la dirección
 - [ ] León: necesita el lector con navegador, como Alicante; su web tarda mucho en cargar los anuncios
 - [ ] Agrupar los restantes por la plataforma que usan, para que un lector sirva a varios
-- [ ] Empezar por Jaén, Málaga y Almería; después, los de más población, Cádiz
+- [ ] Empezar por los de más población: Málaga, Cádiz, Almería, Jaén
 - [ ] OCR para los PDF escaneados
 
 ### Fase 4. Unir anuncios del mismo proceso
