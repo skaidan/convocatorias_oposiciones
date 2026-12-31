@@ -22,7 +22,8 @@ Lectura del BOE, filtro, extracción, histórico, informe de novedades y ejecuci
 Tres boletines más para probar los lectores genéricos de HTML y RSS.
 
 ### Fase 2. Boletines autonómicos
-- [ ] Ejecutar `sondear` desde GitHub Actions para ver cuáles responden, cuáles bloquean y cuáles tienen RSS.
+- [x] Ejecutar `sondear` desde GitHub Actions (resultado más abajo)
+- [ ] Ejecutar `python lanzar.py sondear` desde una conexión en España y comparar
 - [x] BOCYL, BOC (Canarias)
 - [ ] Uniprovinciales, porque cubren también sus municipios: BOCM, BORM, BOPA, BOC (Cantabria), BOR, BON, BOIB
 - [ ] Resto: BOJA, DOGC, DOGV, DOG, BOPV, BOA, DOCM, DOE, BOCCE, BOME
@@ -47,6 +48,18 @@ Tres boletines más para probar los lectores genéricos de HTML y RSS.
 - [ ] Medir aciertos: revisar a mano una semana completa y contar plazas perdidas y falsos avisos
 - [ ] Probar un modelo de lenguaje para los casos dudosos y los temarios difíciles
 - [ ] Aviso por correo o Telegram
+
+## Sondeo desde GitHub Actions (31/12/2026)
+
+De los 59 boletines pendientes, responden 38 y fallan 21. Responder no significa que ya se puedan leer: falta configurar cada uno.
+
+- **Sin respuesta (14):** BOPA, BOC (Cantabria), BON, BOCCE, Albacete, Badajoz, Barcelona, Burgos, Cádiz, Palencia, Pontevedra, Salamanca, Valladolid, Zaragoza
+- **Acceso denegado, 403 (4):** Cuenca, Jaén, Málaga, Teruel
+- **Certificado HTTPS que no valida (2):** Ciudad Real, Tarragona
+- **Error del servidor (1):** Lleida
+- **Con enlaces a RSS, los más fáciles para seguir:** BOIB, DOE, DOG, BOCM, Alicante, Ávila, León, Soria
+
+Es posible que parte de los fallos sean bloqueos a servidores de fuera de España, y que desde una conexión doméstica respondan.
 
 ## Criterio de «hecho» para cada boletín
 
