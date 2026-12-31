@@ -51,15 +51,15 @@ def main(argv: list[str] | None = None) -> int:
         if faltan := set(a.fuente) - {f["id"] for f in fuentes}:
             p.error(f"fuentes desconocidas: {', '.join(sorted(faltan))}")
         fuentes = [f for f in fuentes if f["id"] in a.fuente]
-    activas = [f for f in fuentes if f.get("adaptador")]
-    pendientes = [f for f in fuentes if not f.get("adaptador")]
+    activas = [f for f in fuentes if f.get("adaptador") and not f.get("vetada")]
+    pendientes = [f for f in fuentes if f not in activas]
     if os.environ.get("GITHUB_ACTIONS") and a.orden == "informe":
         pendientes += [{**f, "nombre": f"{f['nombre']}, solo desde tu ordenador"} for f in activas if f.get("solo_local")]
         activas = [f for f in activas if not f.get("solo_local")]
 
     if a.orden == "fuentes":
         for f in fuentes:
-            print(f"{'activa   ' if f.get('adaptador') else 'pendiente'}  {f['ambito']:<11} {f['id']:<18} {f['nombre']}")
+            print(f"{'vetada   ' if f.get('vetada') else 'activa   ' if f.get('adaptador') else 'pendiente'}  {f['ambito']:<11} {f['id']:<18} {f['nombre']}")
         print(f"\n{len(activas)} activas, {len(pendientes)} pendientes")
         return 0
     cliente = Cliente()

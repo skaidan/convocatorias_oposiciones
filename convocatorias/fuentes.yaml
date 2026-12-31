@@ -48,6 +48,7 @@ fuentes:
     ignorar_parrafo: '^Número de (?:registro|edicto)'
     solo_empleo: true
     diario: false                                # martes, jueves y sábados
+    vetada: true                                 # robots.txt, 31/12/2026
 
   - id: boc-canarias
     nombre: "BOC (Canarias)"
@@ -76,6 +77,7 @@ fuentes:
     fecha_documento: "%Y/%m/%d"
     titulo_en: parrafo
     quitar_de_titulo: '\s*\[NID [^\]]*\]'
+    vetada: true                                 # robots.txt, 31/12/2026
 
   - id: bocyl
     nombre: "BOCYL (Castilla y León)"
@@ -289,8 +291,8 @@ fuentes:
     nombre: "BOP Girona"
     ambito: provincial
     web: "http://www.ddgi.cat/"
-    # Lector hecho y probado (adaptadores/girona.py), pero desactivado: el robots.txt de ddgi.cat pide que los
-    # programas no lean /bop ni /bopV1. Para activarlo hace falta permiso (bop@ddgi.cat) y poner: adaptador: girona
+    adaptador: girona
+    vetada: true                                 # robots.txt, 31/12/2026
 
   - id: bop-granada
     nombre: "BOP Granada"
@@ -328,6 +330,7 @@ fuentes:
     web: "http://www.boplaspalmas.com"
     adaptador: laspalmas                         # solo títulos: no hay PDF por anuncio
     diario: false                                # lunes, miércoles y viernes
+    vetada: true                                 # robots.txt, 31/12/2026
 
   - id: bop-leon
     nombre: "BOP León"
@@ -420,6 +423,7 @@ fuentes:
     titulo_en: li_siguiente
     quitar_de_titulo: '^Resumen/Asunto\s*:\s*'
     quitar_de_organismo: '^Anunciante\s*:\s*'
+    vetada: true                                 # robots.txt, 31/12/2026
 
   - id: bop-valencia
     nombre: "BOP Valencia"

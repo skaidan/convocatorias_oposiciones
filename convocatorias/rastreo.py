@@ -11,7 +11,7 @@ from .extraccion import habil
 from .filtro import clasificar, es_docente, parece_empleo, tipo_anuncio
 from .historico import Historico
 from .modelos import Anuncio, Convocatoria
-from .red import sopa_de
+from .red import Vetado, sopa_de
 
 
 @dataclass
@@ -68,8 +68,7 @@ def rastrear(cliente, fuente: dict, historico: Historico, hoy: date) -> Resultad
     r = Resultado(fuente, historico.dias_a_leer(fuente["id"], hoy))
     leer = ADAPTADORES[fuente["adaptador"]]
     completo_hasta, seguido = None, True
-    if hasattr(cliente, "vetadas"):
-        cliente.vetadas.clear()
+    solo_titulos = 0
     for dia in r.dias:
         fallo = False
         try:
@@ -88,22 +87,25 @@ def rastrear(cliente, fuente: dict, historico: Historico, hoy: date) -> Resultad
         for a in anuncios:
             if not historico.es_nueva(a.clave) or not (fuente.get("solo_empleo") or parece_empleo(a.titulo)):
                 continue
-            texto, leido = a.texto, True
+            texto, leido, vetado = a.texto, True, False
             try:
                 texto = texto or _texto(cliente, fuente, a)
+            except Vetado:
+                leido, vetado = False, True
+                solo_titulos += 1
             except Exception as e:
                 leido, fallo = False, True
                 r.errores.append(f"{a.id}: no se pudo leer ({type(e).__name__}: {str(e)[:100]})")
             conv = analizar(a, texto, leido)
             if conv:
                 r.nuevas.append(conv)
-                if leido:                            # si no, se reintenta en la próxima
+                if leido or vetado:                            # si no, se reintenta en la próxima
                     historico.apuntar(conv.a_dict(), hoy)
         seguido = seguido and not fallo
         if seguido:
             completo_hasta = dia
-    for web, ruta in getattr(cliente, "vetadas", {}).items():
-        r.avisos.append(f"el robots.txt de {web} pide que los programas no lean {ruta}")
+    if solo_titulos:
+        r.avisos.append(f"solo títulos: su web pide que los programas no abran los documentos ({solo_titulos} de empleo sin abrir)")
     if completo_hasta:
         previo = historico.leido_hasta.get(fuente["id"], "")
         historico.leido_hasta[fuente["id"]] = max(previo, completo_hasta.isoformat())

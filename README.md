@@ -3,10 +3,15 @@
 Busca cada día plazas públicas de informática en los boletines oficiales de España y
 genera un informe solo con lo que no había salido antes.
 
-**Cobertura actual: 23 de 63 boletines**: BOE, Andalucía, Aragón, Canarias, Castilla-La Mancha, Castilla y León, Comunitat Valenciana,
-Extremadura, Illes Balears, Murcia, País Vasco, Alicante, Ávila, Castellón, Córdoba, Gipuzkoa,
-Granada, Huelva, Las Palmas, Sevilla, Soria, Toledo y Valencia. En Las Palmas solo se leen los títulos: no publica un documento por anuncio. Además, el CIDO para Cataluña, sin probar todavía:
-no responde a GitHub Actions, así que solo se consulta al lanzarlo desde tu ordenador.
+**Cobertura actual: 19 de 63 boletines**: BOE, Andalucía, Aragón, Canarias, Castilla y León, Comunitat Valenciana, Extremadura, Murcia,
+País Vasco, Alicante, Ávila, Castellón, Córdoba, Gipuzkoa, Granada, Huelva, Sevilla, Soria y Valencia. Además, el CIDO para Cataluña, sin
+probar todavía: no responde a GitHub Actions, así que solo se consulta al lanzarlo desde tu ordenador.
+
+**El programa respeta el `robots.txt` de cada web**, el fichero donde se pide qué no deben leer los programas:
+
+- No lee Illes Balears, Castilla-La Mancha, Girona, Las Palmas ni Toledo. El informe enlaza sus webs para mirarlas a mano.
+- En Castilla y León, Comunitat Valenciana, Alicante y Huelva lee los títulos, pero no abre los documentos. Puede perder plazas cuyo título no diga que son de informática.
+
 El resto está catalogado y pendiente; cada informe lista lo que no ha consultado.
 El plan está en [ROADMAP.md](ROADMAP.md).
 

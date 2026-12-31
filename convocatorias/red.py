@@ -21,6 +21,15 @@ class NoExiste(Exception):
     """404: ese día no hay boletín, o todavía no se ha publicado."""
 
 
+class Vetado(Exception):
+    """El robots.txt de la web pide que los programas no lean esa página. Se respeta."""
+
+
+# La API oficial de datos abiertos del BOE da estas direcciones para reutilizar los textos,
+# aunque el robots.txt las excluya para los buscadores
+CON_PERMISO = re.compile(r"https://(?:www\.)?boe\.es/(?:datosabiertos/|diario_boe/xml\.php)")
+
+
 class Cliente:
     def __init__(self, pausa: float = 0.5, espera: float = 30, reintentos: int = 3):
         self.pausa, self.espera, self._ultima = pausa, espera, 0.0
@@ -29,7 +38,6 @@ class Cliente:
         self._caidas: dict[str, Exception] = {}  # no se repite la espera por la misma dirección
         self._ultimo = b""
         self._robots: dict[str, str] = {}
-        self.vetadas: dict[str, str] = {}        # dominio -> primera ruta que su robots.txt pide no leer
         self.sesion = requests.Session()
         self.sesion.headers["User-Agent"] = AGENTE
         politica = Retry(total=reintentos, connect=min(1, reintentos), backoff_factor=2, status_forcelist=(429, 500, 502, 503, 504))
@@ -75,6 +83,8 @@ class Cliente:
         return self.navegador.ejecutar(url, guion)
 
     def _mirar_robots(self, url: str) -> None:
+        if CON_PERMISO.match(url) or not url.startswith("http"):
+            return
         p = urlsplit(url)
         web = f"{p.scheme}://{p.netloc}"
         if web not in self._robots:
@@ -86,7 +96,7 @@ class Cliente:
             except requests.exceptions.RequestException:
                 pass
         if not permite(self._robots[web], AGENTE, url):
-            self.vetadas.setdefault(p.netloc, p.path)
+            raise Vetado(f"el robots.txt de {p.netloc} pide no leer {p.path}")
 
     @property
     def recibido(self) -> str:

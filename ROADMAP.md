@@ -7,8 +7,8 @@ Objetivo: no perder ninguna plaza pública de informática de municipios, diputa
 | Capa | Fuentes | Qué aporta | Estado |
 |---|---|---|---|
 | 1. BOE, sección II.B | 1 | Estado, universidades y el anuncio de las convocatorias locales, que suele abrir el plazo | Hecha |
-| 2. Boletines autonómicos | 17 + Ceuta y Melilla | Plazas de cada comunidad. En las 7 uniprovinciales, también las locales | 10 de 19 |
-| 3. Boletines provinciales | 43 | Bases completas (requisitos y temario) de ayuntamientos y diputaciones | 12 de 43 |
+| 2. Boletines autonómicos | 17 + Ceuta y Melilla | Plazas de cada comunidad. En las 7 uniprovinciales, también las locales | 8 de 19 |
+| 3. Boletines provinciales | 43 | Bases completas (requisitos y temario) de ayuntamientos y diputaciones | 10 de 43 |
 | 4. Tablones y sedes electrónicas | Miles | Bolsas, interinidades y contratos temporales que a veces no llegan a un boletín | Pendiente |
 | 5. Empresas públicas, consorcios y universidades | Por inventariar | Personal laboral que se anuncia solo en su web | Pendiente |
 
@@ -24,7 +24,8 @@ Tres boletines más para probar los lectores genéricos de HTML y RSS.
 ### Fase 2. Boletines autonómicos
 - [x] Ejecutar `sondear` desde GitHub Actions (resultado más abajo)
 - [ ] Ejecutar `python lanzar.py sondear` desde una conexión en España y comparar
-- [x] BOCYL, BOC (Canarias), DOE, BOIB, BOJA, DOGV, BOA, DOCM, BORM, BOPV
+- [x] BOCYL y DOGV (solo títulos), BOC (Canarias), DOE, BOJA, BOA, BORM, BOPV
+- [ ] **BOIB y DOCM: necesitan permiso o una vía oficial.** Los lectores funcionan, pero su robots.txt pide que los programas no los lean
 - [ ] Cataluña: lector del CIDO programado según su documentación, sin probar con datos reales. Ni el CIDO ni el DOGC responden desde GitHub Actions
 - [ ] **BOCM (Madrid) y DOG (Galicia): necesitan actuación manual.** Sus webs no cargan desde el entorno de desarrollo, así que no se ha podido ver su formato. Hace falta que alguien abra el sumario de un día de cada una, lo guarde como página web y lo aporte para programar el lector
 - [ ] Uniprovinciales, porque cubren también sus municipios: BOPA, BOC (Cantabria), BOR, BON
@@ -34,9 +35,9 @@ Tres boletines más para probar los lectores genéricos de HTML y RSS.
 
 ### Fase 3. Boletines provinciales
 - [x] Córdoba, Ávila, Soria, Alicante, Valencia, Sevilla, Granada, Gipuzkoa
-- [x] Toledo, Castellón, Huelva (solo ofrece el último boletín) y Las Palmas (solo títulos)
-- [ ] **Girona: necesita permiso.** El lector está hecho y funciona, pero el robots.txt de la Diputación pide que los programas no lean su BOP. Escribir a bop@ddgi.cat; mientras, el CIDO cubre Cataluña si responde desde tu ordenador
-- [ ] Revisar qué webs avisan en el informe de que su robots.txt pide no leerlas
+- [x] Castellón y Huelva (solo ofrece el último boletín, y solo títulos)
+- [ ] **Girona, Toledo y Las Palmas: necesitan permiso.** Los lectores funcionan, pero su robots.txt pide que los programas no los lean. Contacto de Girona: bop@ddgi.cat. Con el permiso, basta quitar `vetada: true` en fuentes.yaml y añadir la dirección a `CON_PERMISO` en red.py
+- [ ] Alicante, Huelva, BOCYL y DOGV: pedir permiso para abrir también los documentos, o buscar sus datos abiertos
 - [ ] Las Palmas: separar los anuncios dentro del PDF del boletín entero, para no perder los que no nombran el puesto en el título
 - [ ] **Bizkaia y A Coruña: necesitan actuación manual**, como Madrid y Galicia. Bizkaia pide resolver un código de imagen y no se va a esquivar; A Coruña no carga desde el entorno de desarrollo. Hace falta el sumario de un día guardado como página web, o encontrar otra vía oficial
 - [ ] Buscar más provincias con la plataforma de Sevilla y Granada: su lector (`opencms`) solo necesita la dirección

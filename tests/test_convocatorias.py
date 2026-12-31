@@ -615,7 +615,7 @@ def test_girona():
         return f"""<h1>Bop número: {n}/0 - {fecha}</h1><h2>Consells comarcals</h2><ul><li><a href="https://ssl4.ddgi.cat/bopV1/pdf/2026/{n}/2026{n}011469.pdf">
         11469 - CONSELL COMARCAL DEL PLA DE L'ESTANY - Aprovació de les bases i la convocatòria del procés selectiu d'un/a tècnic/a mitjà/na d'Informàtica</a></li></ul>""".encode()
     c = ClienteFalso({girona.BASE + "/": pagina(251, "31/12/2026"), girona.BASE + "/mostra-bop/2026-12-30/2026/250": pagina(250, "30/12/2026")})
-    f = {"id": "bop-girona"}
+    f = FUENTES["bop-girona"]
     [a] = girona.leer(c, f, date(2026, 12, 31))
     assert (a.id, a.organismo) == ("2026-11469", "CONSELL COMARCAL DEL PLA DE L'ESTANY")
     assert clasificar(a.titulo)[0] == "alta" and tipo_anuncio(a.titulo) == "convocatoria"
@@ -678,3 +678,19 @@ def test_robots():
     assert permite(r, a, "https://x/bop/avisos") and permite(r, a, "https://x/web") and not permite(r, a, "https://x/web/a.pdf")
     assert permite("", a, "https://x/") and permite("User-agent: *\nDisallow:", a, "https://x/")
     assert not permite(r, "yandex", "https://x/web")
+
+
+def test_robots_se_respeta(tmp_path):
+    from convocatorias.red import Cliente, Vetado
+    c = Cliente(pausa=0)
+    c._robots = {"https://web.es": "User-agent: *\nDisallow: /pdf", "https://www.boe.es": "User-agent: *\nDisallow: /diario_boe/xml.php?"}
+    for pedir in (c.bytes, c.texto_documento, lambda u: c.con_navegador(u, None)):
+        with pytest.raises(Vetado):
+            pedir("https://web.es/pdf/1.pdf")
+    c._mirar_robots("https://www.boe.es/diario_boe/xml.php?id=BOE-A-2026-1")     # lo da su API oficial
+    c._memoria["https://web.es/rss"] = b"""<rss><channel><item><title>Bases de una plaza de Informatico</title><link>https://web.es/pdf/1.pdf</link>
+        <guid>1</guid><pubDate>Wed, 30 Dec 2026 08:00:00 +0100</pubDate></item></channel></rss>""", "text/xml"
+    h = Historico(tmp_path / "h.json")
+    r = rastrear(c, {"id": "x", "nombre": "X", "adaptador": "rss", "url": "https://web.es/rss"}, h, date(2026, 12, 31))
+    assert [n.texto_leido for n in r.nuevas] == [False] and not r.errores and "solo títulos" in r.avisos[-1]
+    assert not h.es_nueva(r.nuevas[0].clave)

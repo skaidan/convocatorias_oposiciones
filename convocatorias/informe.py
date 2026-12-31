@@ -42,7 +42,7 @@ def _ficha(c: Convocatoria, nombres: dict[str, str]) -> str:
     dato("Fin de plazo estimado", c.fin_plazo_estimado and f"{c.fin_plazo_estimado} (compruébalo en las bases)")
     dato("Bases completas en", c.bases_en)
     if not c.texto_leido:
-        dato("Aviso", "no se pudo leer el texto; se reintentará en la próxima ejecución")
+        dato("Aviso", "no se ha leído el documento, solo el título (el motivo está en la tabla de cobertura). Ábrelo para ver requisitos y plazo")
     if c.temario:
         lineas += ["", f"<details><summary>Temario ({len(c.temario)} temas)</summary>", ""]
         lineas += [f"- {_limpio(t)}" for t in c.temario] + ["", "</details>"]
@@ -67,6 +67,11 @@ def componer(resultados: list[Resultado], pendientes: list[dict], ahora: datetim
     for r in resultados:
         estado = "; ".join(_limpio(x) for x in r.errores + r.avisos) or "correcto"
         s.append(f"| {r.fuente['nombre']} | {r.dias[0]:%d/%m} a {r.dias[-1]:%d/%m} | {r.anuncios} | {estado} |")
+    vetadas = [p for p in pendientes if p.get("vetada")]
+    pendientes = [p for p in pendientes if not p.get("vetada")]
+    if vetadas:
+        s += ["", f"**No se leen porque su web pide que no lo hagan los programas ({len(vetadas)}); míralos a mano:** "
+              + ", ".join(f"[{p['nombre']}]({p['web']})" for p in vetadas) + "."]
     if pendientes:
         s += ["", f"**Sin consultar todavía ({len(pendientes)}):** " + ", ".join(p["nombre"] for p in pendientes) + "."]
     return "\n".join(s) + "\n"
