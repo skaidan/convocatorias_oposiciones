@@ -26,7 +26,7 @@ Tres boletines más para probar los lectores genéricos de HTML y RSS.
 - [ ] Ejecutar `python lanzar.py sondear` desde una conexión en España y comparar
 - [x] BOCYL (datos abiertos, texto completo), DOGV (solo títulos), BOC (Canarias), DOE, BOJA, BOA, BORM, BOPV
 - [ ] **BOIB y DOCM: necesitan permiso o una vía oficial.** Los lectores funcionan, pero su robots.txt pide que los programas no los lean. Castilla-La Mancha: preguntar en datosabiertos@jccm.es. Baleares tiene un trámite de reutilización: https://www.caib.es/sites/opendatacaib/es/solicitud_de_datos/
-- [ ] Cataluña: lector del CIDO programado según su documentación, sin probar con datos reales. Ni el CIDO ni el DOGC responden desde GitHub Actions
+- [ ] Cataluña: lector del CIDO ajustado a una respuesta real de su API (31/12/2026), falta la prueba completa desde España. Ni el CIDO ni el DOGC responden desde GitHub Actions
 - [ ] **BOCM (Madrid) y DOG (Galicia): necesitan actuación manual.** Sus webs no cargan desde el entorno de desarrollo, así que no se ha podido ver su formato. Hace falta que alguien abra el sumario de un día de cada una, lo guarde como página web y lo aporte para programar el lector
 - [ ] Uniprovinciales, porque cubren también sus municipios: BOPA, BOC (Cantabria), BOR, BON
 - [ ] BOR (La Rioja): su web responde a GitHub Actions con un control antibots y no ofrece RSS ni datos abiertos conocidos. No se intenta esquivar; buscar otra vía oficial
@@ -38,7 +38,7 @@ Tres boletines más para probar los lectores genéricos de HTML y RSS.
 - [x] Castellón y Huelva (solo ofrece el último boletín, y solo títulos)
 - [ ] **Girona, Toledo y Las Palmas: necesitan permiso.** Los lectores funcionan, pero su robots.txt pide que los programas no los lean. Contacto de Girona: bop@ddgi.cat. Con el permiso, basta quitar `vetada: true` en fuentes.yaml y añadir la dirección a `CON_PERMISO` en red.py
 - [ ] Alicante, Huelva y DOGV: pedir permiso para abrir también los documentos. El catálogo de la Generalitat Valenciana no ofrece el DOGV
-- [ ] Barcelona: lector del RSS oficial hecho, sin ver el formato real. No responde a GitHub Actions. Al lanzarlo desde España guarda una muestra en `datos/muestras/`; con ella se ajusta. Solo ofrece el boletín del día
+- [ ] Barcelona: sus RSS de datos abiertos ya no existen. Sus procesos selectivos deberían salir en el CIDO
 - [ ] Castilla y León: valorar también sus datos abiertos de empleo público, con plazas y fechas ya separadas (conjunto `convocatorias-de-empleo-publico`)
 - [ ] Las Palmas: separar los anuncios dentro del PDF del boletín entero, para no perder los que no nombran el puesto en el título
 - [ ] **Bizkaia y A Coruña: necesitan actuación manual**, como Madrid y Galicia. Bizkaia pide resolver un código de imagen y no se va a esquivar; A Coruña no carga desde el entorno de desarrollo. Hace falta el sumario de un día guardado como página web, o encontrar otra vía oficial

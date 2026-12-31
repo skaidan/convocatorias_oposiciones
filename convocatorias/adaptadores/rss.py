@@ -30,10 +30,6 @@ def analizar(contenido: bytes, fuente: dict, dia: date) -> list[Anuncio]:
     if raiz is None:
         raise ValueError("El RSS no es XML válido")
     salida, sin_fecha = [], 0
-    del_canal = None
-    if fuente.get("fecha_del_canal"):            # RSS con solo el boletín del día: vale la fecha general
-        for n in ("pubDate", "lastBuildDate", "date", "updated"):
-            del_canal = del_canal or _fecha("".join(raiz.xpath(f"(/*/*[local-name()='channel']/*[local-name()='{n}'] | /*/*[local-name()='{n}'])[1]//text()")))
     for item in raiz.xpath("//*[local-name()='item' or local-name()='entry']"):
         def campo(*nombres):
             for n in nombres:
@@ -45,7 +41,6 @@ def analizar(contenido: bytes, fuente: dict, dia: date) -> list[Anuncio]:
 
         enlace, ident = campo("link"), campo("guid", "id")
         fecha = _fecha(campo("pubDate", "published", "updated", "date"))
-        fecha = fecha or del_canal
         organismo = ""
         if "fecha_en_enlace" in fuente:          # RSS sin fechas: va dentro del enlace
             m = re.search(fuente["fecha_en_enlace"], enlace)
