@@ -46,7 +46,8 @@ def _recorrer(pagina, dia: date) -> list[str]:
     hasta = pagina.get_by_role("textbox", name="Hasta")
     hasta.fill(f"{dia:%d/%m/%Y}")
     hasta.press("Tab")
-    pagina.get_by_role("button", name=re.compile(r"Buscar\s*$")).click()
+    pagina.keyboard.press("Escape")              # el calendario desplegado tapa el botón
+    pagina.get_by_role("button", name=re.compile(r"Buscar\s*$")).dispatch_event("click")
     larga = re.compile(rf"\b{dia.day} de \w+ de {dia.year}", re.I)
     try:
         pagina.locator("body").get_by_text(larga).first.wait_for(timeout=15000)
