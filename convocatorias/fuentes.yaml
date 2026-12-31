@@ -30,6 +30,13 @@ fuentes:
     nombre: "BOIB (Illes Balears)"
     ambito: autonomico
     web: "http://www.caib.es/eboibfront/?lang=es"
+    adaptador: html
+    indice_rss: "https://www.caib.es/eboibfront/indexrss.do?lang=es"
+    pasos: ['/seccion-ii-']                      # Autoridades y personal
+    documento: '(?P<id>/es/\d{4}/\d+/\d+(?=/[^/]+$)|/eli/.+(?=/dof/spa/html$))'
+    ignorar_parrafo: '^Número de (?:registro|edicto)'
+    solo_empleo: true
+    diario: false                                # martes, jueves y sábados
 
   - id: boc-canarias
     nombre: "BOC (Canarias)"
@@ -73,6 +80,12 @@ fuentes:
     nombre: "DOE (Extremadura)"
     ambito: autonomico
     web: "http://doe.juntaex.es/"
+    adaptador: html
+    url: "https://doe.juntaex.es/ultimosdoe/mostrardoe.php?fecha={d:%Y%m%d}&t=o"
+    documento: 'html\.php\?xml=(?P<id>\d+)'
+    titulo_en: mismo
+    organismo_en: parrafo
+    fecha_en_pagina: true
 
   - id: dog
     nombre: "DOG (Galicia)"
@@ -148,6 +161,12 @@ fuentes:
     nombre: "BOP Ávila"
     ambito: provincial
     web: "https://www.diputacionavila.es/boletin-oficial/"
+    adaptador: rss
+    url: "https://www.diputacionavila.es/bop/rss.xml"   # solo trae el último boletín
+    fecha_en_enlace: '/(\d{2}-\d{2}-\d{4})_\d+\.pdf'
+    formato_fecha: "%d-%m-%Y"
+    organismo_en_titulo: true
+    diario: false
 
   - id: bop-badajoz
     nombre: "BOP Badajoz"
@@ -302,6 +321,14 @@ fuentes:
     nombre: "BOP Soria"
     ambito: provincial
     web: "http://bop.dipsoria.es/"
+    adaptador: html
+    url: "http://bop.dipsoria.es/index.php/mod.boloficial/mem.listadodia/fecha.{d:%d-%m-%Y}"
+    pasos: ['mem\.detalle/id\.\d+']
+    documento: 'documentos_(?P<id>\d+\w?)_[0-9a-f]+%232E%23pdf'
+    organismo_en: parrafo
+    fecha_en_pagina: true
+    id_con_anio: true
+    diario: false                                # lunes, miércoles y viernes
 
   - id: bop-tarragona
     nombre: "BOP Tarragona"

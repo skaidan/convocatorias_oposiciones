@@ -39,22 +39,28 @@ def analizar(contenido: bytes, fuente: dict, dia: date) -> list[Anuncio]:
                         return valor
             return ""
 
+        enlace, ident = campo("link"), campo("guid", "id")
         fecha = _fecha(campo("pubDate", "published", "updated", "date"))
+        organismo = ""
+        if "fecha_en_enlace" in fuente:          # RSS sin fechas: va dentro del enlace
+            m = re.search(fuente["fecha_en_enlace"], enlace)
+            fecha = datetime.strptime(m[1], fuente["formato_fecha"]).date() if m else None
         if fecha is None:
             sin_fecha += 1
             continue
         if fecha != dia:
             continue
-        enlace, ident = campo("link"), campo("guid", "id")
         # Algunos RSS enlazan mal; la dirección buena se compone con el identificador
         if "id_partes" in fuente and (m := re.fullmatch(fuente["id_partes"], ident)):
             enlace = fuente["enlace"].format(**m.groupdict())
         titulo = campo("title")
+        if fuente.get("organismo_en_titulo"):    # "AYUNTAMIENTO DE X - 2625/26"; el asunto va en la descripción
+            organismo, titulo = re.sub(r"\s+-\s+\d+/\d+$", "", titulo), ""
         detalle = BeautifulSoup(campo("description", "summary"), "lxml").get_text(" ", strip=True)
         salida.append(Anuncio(
             fuente=fuente["id"], id=ident or enlace,
-            titulo=" ".join(f"{titulo}. {detalle}".split()) if detalle and detalle != titulo else titulo,
-            fecha=dia, url=enlace, url_texto=enlace,
+            titulo=" ".join(f"{titulo}. {detalle}".split()) .lstrip(". ") if detalle and detalle != titulo else titulo,
+            fecha=dia, url=enlace, url_texto=enlace, organismo=organismo,
         ))
     if sin_fecha:
         raise ValueError(f"{sin_fecha} entradas del RSS sin fecha legible")

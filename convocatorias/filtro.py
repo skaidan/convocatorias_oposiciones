@@ -78,8 +78,15 @@ PARECE_EMPLEO = re.compile(
 )
 
 
+# Presupuestos, plantillas y subvenciones citan puestos y convocatorias, pero no son plazas
+NO_EMPLEO = re.compile(r"presupuest|\bplantilla|ordenanza|subvenci|\bayudas?\b|\bbecas?\b|\bconvenio|credito"
+                       r"|relacion\w* de puestos|juez de paz|\bpadron")
+EMPLEO_SEGURO = re.compile(r"\bplaza|\bplac[ae]|\bpraza|selectiv|selectiu|oposici|\bbolsas?\b|\bborsa|proveer|vacante|empleo publico")
+
+
 def parece_empleo(texto: str) -> bool:
-    return bool(PARECE_EMPLEO.search(normalizar(texto)))
+    t = normalizar(texto)
+    return bool(PARECE_EMPLEO.search(t)) and (not NO_EMPLEO.search(t) or bool(EMPLEO_SEGURO.search(t)))
 
 
 def tipo_anuncio(titulo: str) -> str:

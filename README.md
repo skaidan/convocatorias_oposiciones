@@ -3,7 +3,7 @@
 Busca cada día plazas públicas de informática en los boletines oficiales de España y
 genera un informe solo con lo que no había salido antes.
 
-**Cobertura actual: 4 de 63 boletines** (BOE, BOCYL, BOC de Canarias y BOP de Córdoba).
+**Cobertura actual: 8 de 63 boletines**: BOE, Castilla y León, Canarias, Extremadura, Illes Balears, Córdoba, Ávila y Soria.
 El resto está catalogado y pendiente; cada informe lista lo que no ha consultado.
 El plan está en [ROADMAP.md](ROADMAP.md).
 
@@ -51,10 +51,11 @@ El flujo `.github/workflows/diario.yml` lo ejecuta a diario y guarda el resultad
 
 - El fin de plazo es una **estimación** con festivos nacionales. Compruébalo siempre en las bases.
 - El BOE no suele traer temario ni requisitos de las plazas locales: están en el boletín provincial o autonómico que se indica en «Bases completas en».
+- El RSS de Ávila solo trae el último boletín: si un día no se ejecuta, ese boletín se pierde.
 - Los PDF escaneados no se leen; aparecen como error en la tabla de cobertura.
 
 ## Añadir un boletín
 
 Si su sumario es HTML con encabezado, título y enlace, basta con configurarlo en
-`convocatorias/fuentes.yaml` (mira `bocyl` o `bop-cordoba`). Si tiene RSS, mira `boc-canarias`.
+`convocatorias/fuentes.yaml` (las opciones están explicadas en `adaptadores/html.py`; mira `bocyl`, `doe` o `boib`). Si tiene RSS, mira `boc-canarias` o `bop-avila`.
 Si no, crea un adaptador en `convocatorias/adaptadores/`.

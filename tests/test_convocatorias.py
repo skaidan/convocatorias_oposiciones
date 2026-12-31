@@ -256,3 +256,71 @@ def test_canarias_recompone_el_enlace():
     <pubDate>Wed, 30 Dec 2026 00:00:00 +0100</pubDate><guid isPermaLink="false">BOC-A-2026-261-4638</guid></item></channel></rss>"""
     [a] = rss.analizar(r, FUENTES["boc-canarias"], DIA)
     assert a.url_texto == "https://www.gobiernodecanarias.org/boc/2026/261/4638.html"
+
+
+# --- Extremadura, Baleares, Ávila y Soria (estructura vista el 31/12/2026) -----------------
+def test_doe():
+    h = """<table><tr><td>Miércoles, 30 de diciembre de 2026</td></tr></table><p>III. OTRAS RESOLUCIONES</p><p>SERVICIO EXTREMEÑO DE SALUD</p>
+    <p><b>Pruebas selectivas.-</b> Resolución por la que se convoca una plaza.
+    <a href="/pdfs/doe/2026/2490o/26063355.pdf"><img alt="PDF"></a><a href="../otrosFormatos/html.php?xml=2026063355&amp;anio=2026&amp;doe=2490o"><img></a></p>""".encode()
+    url = FUENTES["doe"]["url"].format(d=DIA)
+    [a] = html.analizar(h, FUENTES["doe"], DIA, url)
+    assert (a.id, a.organismo) == ("2026063355", "SERVICIO EXTREMEÑO DE SALUD")
+    assert a.titulo == "Pruebas selectivas.- Resolución por la que se convoca una plaza."
+    assert a.url == "https://doe.juntaex.es/otrosFormatos/html.php?xml=2026063355&anio=2026&doe=2490o"
+    assert html.analizar(h, FUENTES["doe"], date(2026, 12, 29), url) == []
+
+
+def test_boib_sigue_del_rss_a_la_seccion_ii():
+    base, martes = "https://www.caib.es/eboibfront/es/2026/12380", date(2026, 12, 29)
+    indice = f"<rss><channel><item><title>BOIB</title><link>{base}</link><pubDate>Tue, 29 Dec 2026 07:30:00 GMT</pubDate></item></channel></rss>"
+    portada = """<a href="/eboibfront/es/2026/12380/seccion-ii-autoridades-y-personal/473">II</a>
+    <a href="/eboibfront/es/2026/12380/seccion-iii-otras-disposiciones/472">III</a>"""
+    seccion = f"""<h2>Sección II. Autoridades y personal</h2><h3>AYUNTAMIENTO DE INCA</h3><p>Convocatoria de una plaza</p>
+    <p>Número de registro 13322 - Páginas 1-2</p><a href="/eboibfront/pdf/es/2026/166/1236523">PDF</a>
+    <a href="{base}/724002/convocatoria-y-las-bases">HTML</a><a href="{base}/724002/convocatoria-y-las-bases/xml">XML</a>
+    <h3>AYUNTAMIENTO DE CAMPOS</h3><p>Bolsa de trabajo</p><p>Número de edicto 1 - Página 3</p>
+    <a href="https://www.caib.es/eboibfront/eli/es-ib-01070131/pre/2026/12/29/(1)/dof/spa/pdf">PDF</a>
+    <a href="https://www.caib.es/eboibfront/eli/es-ib-01070131/pre/2026/12/29/(1)/dof/spa/html">HTML</a>"""
+    cliente = ClienteFalso({FUENTES["boib"]["indice_rss"]: indice.encode(), base: portada.encode(),
+                            base + "/seccion-ii-autoridades-y-personal/473": seccion.encode()})
+    a, b = html.leer(cliente, FUENTES["boib"], martes)
+    assert (a.titulo, a.organismo, a.url) == ("Convocatoria de una plaza", "AYUNTAMIENTO DE INCA", base + "/724002/convocatoria-y-las-bases")
+    assert b.titulo == "Bolsa de trabajo" and b.url.endswith("/html")
+    assert html.leer(cliente, FUENTES["boib"], DIA) == []
+
+
+def test_avila():
+    r = """<rss><channel><item><title>AYUNTAMIENTO DE NAVA DE AREVALO - 2762/26</title><description>CONVOCATORIA PARA LA PLAZA DE OPERARIO</description>
+    <link>https://www.diputacionavila.es/bops/2026/30-12-2026/30-12-2026_276226.pdf</link></item></channel></rss>""".encode()
+    [a] = rss.analizar(r, FUENTES["bop-avila"], DIA)
+    assert (a.titulo, a.organismo) == ("CONVOCATORIA PARA LA PLAZA DE OPERARIO", "AYUNTAMIENTO DE NAVA DE AREVALO")
+    assert rss.analizar(r, FUENTES["bop-avila"], date(2026, 12, 31)) == []
+
+
+def test_soria():
+    dia = "http://bop.dipsoria.es/index.php/mod.boloficial/mem.listadodia/fecha.30-12-2026"
+    detalle = "http://bop.dipsoria.es/index.php/mod.boloficial/mem.detalle/id.56399/relcategoria.210"
+    doc = "http://bop.dipsoria.es/index.php/mod.documentos/mem.descargar/fichero.documentos_%s%%232E%%23pdf"
+    listado = '<a href="/index.php/mod.menus/mem.detalle/idmenu.147">Último</a><h3><a href="/index.php/mod.boloficial/mem.detalle/id.56399/relcategoria.210">BOP 148</a></h3>'
+    sumario = f"""<h2>BOP 148</h2><p>Miércoles, 30 de diciembre de 2026</p><a href="{doc % 'BOPSoria_148_ea8f2ae2'}">Completo</a>
+    <p>II. ADMINISTRACIÓN LOCAL</p><p>- AYUNTAMIENTOS</p><p>- BOROBIA</p><p>- Ordenanza agua</p><a href="{doc % '2614_fb445f48'}">x</a>
+    <p>- Bolsa de empleo</p><a href="{doc % '2627b_899e8ee0'}">x</a>"""
+    a, b = html.leer(ClienteFalso({dia: listado.encode(), detalle: sumario.encode()}), FUENTES["bop-soria"], DIA)
+    assert (a.id, a.titulo, a.organismo) == ("2026-2614", "Ordenanza agua", "BOROBIA")
+    assert (b.id, b.titulo, b.organismo) == ("2026-2627b", "Bolsa de empleo", "BOROBIA")
+
+
+@pytest.mark.parametrize("titulo,empleo", [
+    ("APROBACIÓN DEFINITIVA DEL PRESUPUESTO GENERAL DEL EJERCICIO 2027, ASÍ COMO LA PLANTILLA DE PERSONAL", False),
+    ("Fomento del empleo. Subvenciones.- Resolución por la que se aprueba la convocatoria", False),
+    ("CONSTITUCIÓN DE BOLSA DE EMPLEO DE LA CATEGORÍA DE TÉCNICO MEDIO DE RIESGOS LABORALES", True),
+    ("Aprobación de la Oferta de Empleo Público 2026", True),
+    ("CONVOCATORIA TÉCNICO/A DE TRANSFORMACIÓN DIGITAL", True),
+])
+def test_que_anuncios_se_abren(titulo, empleo):
+    assert parece_empleo(titulo) is empleo
+
+
+def test_transformacion_digital_alcoy():
+    assert clasificar("CONVOCATORIA TÉCNICO/A DE TRANSFORMACIÓN DIGITAL")[0] == "alta"
