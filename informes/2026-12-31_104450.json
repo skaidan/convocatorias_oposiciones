@@ -1,0 +1,53 @@
+[
+ {
+  "clave": "bop-valencia:2026/16058",
+  "fuente": "bop-valencia",
+  "titulo": "Anuncio del Ayuntamiento de Algemesí sobre la aprobación de las bases de la convocatoria para la cobertura en propiedad de una plaza de ingeniero/a técnico/a informático/a.",
+  "organismo": "Ayuntamiento de Algemesí",
+  "fecha_publicacion": "2026-12-31",
+  "url": "https://bop.dival.es/bop/downloads?anuncioNumReg=2026/16058&lang=es",
+  "tipo": "convocatoria",
+  "confianza": "alta",
+  "motivo": "ingeniero/a técnico/a informático",
+  "docente": false,
+  "texto_leido": true,
+  "plazas": [
+   {
+    "descripcion": "ingeniero/a técnico/a informático",
+    "numero": 1
+   },
+   {
+    "descripcion": "enginyer tècnic informàtic",
+    "numero": 1
+   }
+  ],
+  "grupo": "A2",
+  "turnos": [
+   "libre",
+   "promoción interna"
+  ],
+  "sistema": "concurso-oposición",
+  "requisitos": [
+   "Es valorarà estar en possessió d'alguna titulació d’igual nivell però distinta a la que possibilita la participació en la de convocatòria segons el barem següent:",
+   "a) Per estar en possessió de una titulació de grau nivell 3 o llicenciatura: 2 punts.",
+   "b) Per estar en possessió d'una titulació de grau nivell 2 o diplomatura: 1 punt."
+  ],
+  "plazo": "",
+  "fin_plazo_estimado": "",
+  "bases_en": "",
+  "temario": [
+   "4. Protección de datos de carácter personal. Normativa. Adaptación de aplicaciones y entornos a los requisitos de la normativa legal. La Agencia Española de Protección de Datos.",
+   "5. La legislación en materia de sociedad de la información y administración electrónica. Impacto de su aplicación en los sistemas de información.",
+   "6. Esquema Nacional de Seguridad. Disposiciones Generales y Ámbito de Aplicación. Política de seguridad y requisitos mínimos. Medidas de Seguridad. Adecuación, Auditoría y Certificación. Guías Ciberseguridad CCN-STIC.",
+   "7. Interoperabilidad y sistemas de cooperación entre Administraciones Públicas. Política de la Unión Europea y normativa al respecto. El Esquema Nacional de Interoperabilidad. Dimensiones de la interoperabilidad. Las Normas Técnicas de Interoperabilidad. Intercambio de datos entre Administraciones Públicas.",
+   "8. Contratación pública de bienes y servicios de TIC. Pliegos de condiciones. Criterios de valoración para la adquisición de productos, servicios y actividades de tecnologías de la información. Outsourcing y offshoring: ventajas e inconvenientes. Otras formas de contratación: SaaS, Servicios en la nube, Pago por uso.",
+   "9. Portales y Apps institucionales. Normativa de accesibilidad. Fundamentos técnicos (WCAG 2.1 / 2.2). Accesibilidad en Aplicaciones Móviles. Evaluación y cumplimiento. Diseño tecnologías asistivas. III. Tecnología Básica",
+   "10. Sistemas de altas prestaciones. Arquitecturas escalables. Arquitecturas multinúcleo. Sistemas grandes, medios y pequeños. Servidores de datos y de aplicaciones. Centros de Proceso de Datos.",
+   "11. Dispositivos personales de PC y dispositivos móviles. La conectividad de los dispositivos personales. Sistemas de administración de entorno de usuario y estaciones de trabajo. Distribución de software. Gestión de dispositivos externos (BYOD). Herramientas MDM.",
+   "12. Fundamentos de Virtualización. Hipervisores. Máquinas virtuales, snapshots, vswitch. Infraestructura del puesto de trabajo virtual (VDI).",
+   "13. Sistemas de almacenamiento para sistemas grandes y departamentales. DAS, SAN, NAS. Virtualización del almacenamiento. Políticas, procedimientos y métodos de copias de seguridad.",
+   "14. Informática en la nube. Almacenamiento y procesamiento en la nube. Nubes privadas, públicas e híbridas. Seguimiento y control de calidad de productos y Núm. 251 Pàg.",
+   "31. 12-2026 17 Verificable a https://bop.dival.es/bop CSV: BOPV-2026/16058 Document oficial P4602900E | algemesi.es | ajuntament@algemesi.net | 962019000 | Plaça Major, 3 - 46680 (Algemesí) 17 / 19 servicios. IaaS, PaaS, SaaS. Modelos y tendencias (serverless computing, edge computing, etc.)."
+  ]
+ }
+]
