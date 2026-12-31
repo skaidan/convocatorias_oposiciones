@@ -17,7 +17,7 @@ quitar_de_titulo  expresión regular de lo que sobra en el título
 organismo_en      "encabezado" (por defecto) o "parrafo" (el que precede al título)
 navegador         la web necesita JavaScript. Con `acciones` para llegar al día (admiten formatos de fecha)
                   y `senal`, un texto que demuestra que la página cargó
-id_con_fecha      antepone la fecha, si la numeración se reinicia cada día
+id_con_anio       antepone el año, si la numeración se reinicia cada enero; id_con_fecha, si se reinicia cada día
 """
 from __future__ import annotations
 
@@ -146,7 +146,8 @@ def analizar(contenido: bytes, fuente: dict, dia: date, url: str) -> list[Anunci
                 niveles = niveles[:-1]
             ruta = " / ".join(encabezados[n] for n in niveles)
             suyo = sobra.sub("", suyo).strip()
-            ident = f"{dia:%Y%m%d}-{m['id']}" if fuente.get("id_con_fecha") else m["id"]
+            prefijo = f"{dia:%Y%m%d}-" if fuente.get("id_con_fecha") else f"{dia.year}-" if fuente.get("id_con_anio") else ""
+            ident = prefijo + m["id"]
             if not suyo or not seccion_ok.search(ruta) or ident in salida:
                 continue
             enlace = urljoin(url, href)
