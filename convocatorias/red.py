@@ -27,8 +27,9 @@ class Vetado(Exception):
 
 # Datos abiertos publicados para reutilizarlos: sus API dan estas direcciones, aunque el robots.txt las excluya para los
 # buscadores. BOE: https://www.boe.es/datosabiertos/ - BOCYL: https://analisis.datosabiertos.jcyl.es/explore/assets/bocyl/
-CON_PERMISO = re.compile(r"https://(?:(?:www\.)?boe\.es/(?:datosabiertos/|diario_boe/xml\.php)"
-                         r"|analisis\.datosabiertos\.jcyl\.es/api/explore/|bocyl\.jcyl\.es/boletines/\d{4}/\d\d/\d\d/xml/)")
+# Barcelona y CIDO: https://dadesobertes.diba.cat/
+CON_PERMISO = re.compile(r"https?://(?:(?:www\.)?boe\.es/(?:datosabiertos/|diario_boe/xml\.php)"
+                         r"|(?:www|api)\.diba\.cat/(?:cido/rss|dadesobertes)/|analisis\.datosabiertos\.jcyl\.es/api/explore/|bocyl\.jcyl\.es/boletines/\d{4}/\d\d/\d\d/xml/)")
 
 
 class Cliente:
@@ -38,6 +39,7 @@ class Cliente:
         self._memoria: dict[str, tuple[bytes, str]] = {}
         self._caidas: dict[str, Exception] = {}  # no se repite la espera por la misma dirección
         self._ultimo = b""
+        self.primera = b""                       # lo primero que se recibe de cada fuente, para guardar una muestra
         self._robots: dict[str, str] = {}
         self.sesion = requests.Session()
         self.sesion.headers["User-Agent"] = AGENTE
@@ -67,6 +69,7 @@ class Cliente:
             raise NoExiste(url)
         r.raise_for_status()
         self._ultimo = r.content
+        self.primera = self.primera or r.content
         respuesta = r.content, r.headers.get("Content-Type", "")
         if len(self._memoria) < 200 and len(r.content) < 2_000_000:
             self._memoria[url] = respuesta

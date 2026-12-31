@@ -696,3 +696,28 @@ def test_robots_se_respeta(tmp_path):
     r = rastrear(c, {"id": "x", "nombre": "X", "adaptador": "rss", "url": "https://web.es/rss"}, h, date(2026, 12, 31))
     assert [n.texto_leido for n in r.nuevas] == [False] and not r.errores and "solo títulos" in r.avisos[-1]
     assert not h.es_nueva(r.nuevas[0].clave)
+
+
+def test_rss_de_barcelona():
+    """Formato supuesto: el RSS real no se ha podido ver todavía."""
+    item = "<item><title>Bases per a una pla\u00e7a de T\u00e8cnic/a d'inform\u00e0tica</title><link>\n https://bop.diba.cat/anunci/1 </link><description>Ajuntament de Vic</description>{}</item>"
+    rss_ = "<?xml version='1.0' encoding='UTF-8'?><rss version='2.0'><channel><title>BOPB</title>{}" + item + "</channel></rss>"
+    f, fecha = FUENTES["bop-barcelona"], "<pubDate>Wed, 30 Dec 2026 07:00:00 +0100</pubDate>"
+    for general, propia in (("", fecha), (fecha, ""), (fecha.replace("pubDate", "lastBuildDate"), "")):
+        x = rss_.format(general, propia).encode()
+        [a] = rss.analizar(x, f, DIA)
+        assert a.id == a.url == "https://bop.diba.cat/anunci/1" and "Ajuntament de Vic" in a.titulo
+        assert clasificar(a.titulo)[0] == "alta"
+        assert rss.analizar(x, f, date(2026, 12, 31)) == []
+    with pytest.raises(ValueError):
+        rss.analizar(rss_.format("", "").encode(), f, DIA)
+
+
+def test_guarda_muestra(tmp_path, monkeypatch):
+    from convocatorias import cli, red
+    def baja(self, url, acepta=""):
+        self.primera = self.primera or b"<rss><channel/></rss>"
+        return self.primera, ""
+    monkeypatch.setattr(red.Cliente, "bytes", baja)
+    cli.main(["--fuente", "bop-barcelona", "--datos", str(tmp_path / "d"), "--informes", str(tmp_path / "i")])
+    assert (tmp_path / "d/muestras/bop-barcelona.txt").read_bytes().startswith(b"<rss>")

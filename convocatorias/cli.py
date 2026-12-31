@@ -74,7 +74,12 @@ def main(argv: list[str] | None = None) -> int:
     try:
         for f in activas:
             print(f"Leyendo {f['nombre']}...", flush=True)
+            cliente.primera = b""
             resultados.append(rastrear(cliente, f, historico, hoy))
+            if f.get("guardar_muestra") and cliente.primera and not a.no_guardar:
+                ruta = a.datos / "muestras" / f"{f['id']}.txt"
+                ruta.parent.mkdir(parents=True, exist_ok=True)
+                ruta.write_bytes(cliente.primera[:20_000])
     finally:
         cliente.cerrar()
     # Primero el informe: si fallara, el histórico no daría por mostrado lo que nadie vio
