@@ -1,4 +1,4 @@
 # Con esto el informe pone arriba lo que te encaja. No oculta nada. El repositorio es público: no pongas datos personales.
-grupos: [A1, A2, C1]        # a los que da acceso tu titulación
+grupos: [A1, A2, C1, C2]    # los que quieres ver arriba
 cerca_de: ""                # capital o provincia; ordena por distancia. También se verá en los informes
 lenguas: []                 # cooficiales que puedes acreditar: catalán, valenciano, gallego, euskera
