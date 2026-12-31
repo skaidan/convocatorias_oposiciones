@@ -83,11 +83,7 @@ fuentes:
     nombre: "BOCYL (Castilla y León)"
     ambito: autonomico
     web: "https://bocyl.jcyl.es/portada.do"
-    adaptador: html
-    url: "https://bocyl.jcyl.es/boletin.do?fechaBoletin={d:%d/%m/%Y}"
-    documento: '(?P<id>BOCYL-D-{fecha}-\d+-\d+)\.do'
-    fecha_documento: "%d%m%Y"
-    seccion: "Oposiciones y Concursos"
+    adaptador: bocyl                             # datos abiertos de la Junta
     solo_empleo: true
 
   - id: dogc

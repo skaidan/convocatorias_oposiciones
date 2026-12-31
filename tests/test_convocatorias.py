@@ -9,7 +9,7 @@ from datetime import date, datetime
 import pytest
 
 from convocatorias import extraccion as ex
-from convocatorias.adaptadores import boe, boja, bopv, castellon, cido, girona, html, huelva, laspalmas, opencms, rss, valencia
+from convocatorias.adaptadores import bocyl, boe, boja, bopv, castellon, cido, girona, html, huelva, laspalmas, opencms, rss, valencia
 from convocatorias.cli import cargar_fuentes
 from convocatorias.filtro import clasificar, normalizar, parece_empleo, tipo_anuncio
 from convocatorias.historico import Historico
@@ -65,20 +65,21 @@ def test_boe_solo_lee_oposiciones():
 
 
 def test_bocyl():
-    h = """<h3>I. COMUNIDAD</h3><h4>A. DISPOSICIONES GENERALES</h4><h5>PRESIDENCIA</h5><p>ORDEN de estructura.</p>
-    <ul><li><a href="html/2026/12/30/html/BOCYL-D-30122026-250-1.do">x</a></li></ul>
-    <h4>B. AUTORIDADES Y PERSONAL: B.2. Oposiciones y Concursos</h4><h5>CONSEJERÍA DE MOVILIDAD</h5>
-    <p>RESOLUCIÓN por la que se aprueba la relación definitiva de admitidos y excluidos del proceso selectivo, por promoción interna, en la categoría profesional de Técnico/a de Soporte Informático.</p>
-    <ul><li><a href="https://bocyl.jcyl.es/boletines/2026/12/30/pdf/BOCYL-D-30122026-250-11.pdf">pdf</a></li>
-    <li><a href="html/2026/12/30/html/BOCYL-D-30122026-250-11.do">html</a></li></ul>""".encode()
-    url = FUENTES["bocyl"]["url"].format(d=DIA)
-    assert url.endswith("fechaBoletin=30/12/2026")
-    [a] = html.analizar(h, FUENTES["bocyl"], DIA, url)
-    assert a.id == "BOCYL-D-30122026-250-11" and a.organismo == "CONSEJERÍA DE MOVILIDAD"
-    assert a.url == "https://bocyl.jcyl.es/html/2026/12/30/html/BOCYL-D-30122026-250-11.do"
-    assert clasificar(a.titulo)[0] == "alta" and tipo_anuncio(a.titulo) == "tramite"
-    # Si la web devuelve el boletín de otro día, no se acepta
-    assert html.analizar(h, FUENTES["bocyl"], date(2026, 12, 31), url) == []
+    def fila(n, apartado):
+        base = f"http://bocyl.jcyl.es/boletines/2026/12/30/xml/BOCYL-D-30122026-250-{n}.xml"
+        return {"fecha_publicacion": "2026-12-30", "seccion": "I. COMUNIDAD DE CASTILLA Y LEÓN", "subseccion": "B. AUTORIDADES Y PERSONAL", "apartado": apartado,
+                "organismo": "CONSEJERÍA DE EDUCACIÓN", "suborganismo": None, "titulo": f"ORDEN {n} por la que se convoca",
+                "enlace_fichero_xml": base, "enlace_fichero_html": f"http://bocyl.jcyl.es/html/2026/12/30/html/BOCYL-D-30122026-250-{n}.do"}
+    from urllib.parse import quote
+    filtro = quote("fecha_publicacion=date'2026-12-30'")
+    pagina = lambda *f: json.dumps({"total_count": 2, "results": f}).encode()
+    c = ClienteFalso({bocyl.API.format(0, filtro): pagina(fila(12, "B.2. Oposiciones y Concursos")), bocyl.API.format(1, filtro): pagina(fila(30, None))})
+    [a] = bocyl.leer(c, FUENTES["bocyl"], DIA)
+    assert (a.id, a.organismo) == ("BOCYL-D-30122026-250-12", "CONSEJERÍA DE EDUCACIÓN")
+    assert a.url == "https://bocyl.jcyl.es/html/2026/12/30/html/BOCYL-D-30122026-250-12.do"
+    assert a.url_texto == "https://bocyl.jcyl.es/boletines/2026/12/30/xml/BOCYL-D-30122026-250-12.xml"
+    x = '<?xml version="1.0" encoding="UTF-8"?><disposicion><contenido><titulo>T</titulo><texto><p class="parrafo">Una plaza de Informático.</p><p>Diez días.</p></texto></contenido></disposicion>'
+    assert "Una plaza de Informático.\nDiez días." in a_texto(x.encode(), "text/xml")
 
 
 def test_bop_cordoba():
@@ -687,6 +688,7 @@ def test_robots_se_respeta(tmp_path):
     for pedir in (c.bytes, c.texto_documento, lambda u: c.con_navegador(u, None)):
         with pytest.raises(Vetado):
             pedir("https://web.es/pdf/1.pdf")
+    c._mirar_robots("https://bocyl.jcyl.es/boletines/2026/12/30/xml/BOCYL-D-30122026-250-12.xml")
     c._mirar_robots("https://www.boe.es/diario_boe/xml.php?id=BOE-A-2026-1")     # lo da su API oficial
     c._memoria["https://web.es/rss"] = b"""<rss><channel><item><title>Bases de una plaza de Informatico</title><link>https://web.es/pdf/1.pdf</link>
         <guid>1</guid><pubDate>Wed, 30 Dec 2026 08:00:00 +0100</pubDate></item></channel></rss>""", "text/xml"

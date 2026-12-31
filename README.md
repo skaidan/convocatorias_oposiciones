@@ -9,8 +9,9 @@ probar todavía: no responde a GitHub Actions, así que solo se consulta al lanz
 
 **El programa respeta el `robots.txt` de cada web**, el fichero donde se pide qué no deben leer los programas:
 
+- Sí usa las API de datos abiertos que el BOE y la Junta de Castilla y León ofrecen para reutilizar sus boletines.
 - No lee Illes Balears, Castilla-La Mancha, Girona, Las Palmas ni Toledo. El informe enlaza sus webs para mirarlas a mano.
-- En Castilla y León, Comunitat Valenciana, Alicante y Huelva lee los títulos, pero no abre los documentos. Puede perder plazas cuyo título no diga que son de informática.
+- En Comunitat Valenciana, Alicante y Huelva lee los títulos, pero no abre los documentos. Puede perder plazas cuyo título no diga que son de informática.
 
 El resto está catalogado y pendiente; cada informe lista lo que no ha consultado.
 El plan está en [ROADMAP.md](ROADMAP.md).

@@ -1,5 +1,5 @@
 """Cada adaptador es una función (cliente, fuente, dia) -> list[Anuncio]."""
-from . import boe, boja, bopv, castellon, cido, girona, html, huelva, laspalmas, opencms, rss, valencia
+from . import bocyl, boe, boja, bopv, castellon, cido, girona, html, huelva, laspalmas, opencms, rss, valencia
 
 ADAPTADORES = {m.__name__.rsplit(".", 1)[1]: m.leer
-               for m in (boe, boja, bopv, castellon, cido, girona, html, huelva, laspalmas, opencms, rss, valencia)}
+               for m in (bocyl, boe, boja, bopv, castellon, cido, girona, html, huelva, laspalmas, opencms, rss, valencia)}

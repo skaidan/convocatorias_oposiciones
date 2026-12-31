@@ -25,9 +25,10 @@ class Vetado(Exception):
     """El robots.txt de la web pide que los programas no lean esa página. Se respeta."""
 
 
-# La API oficial de datos abiertos del BOE da estas direcciones para reutilizar los textos,
-# aunque el robots.txt las excluya para los buscadores
-CON_PERMISO = re.compile(r"https://(?:www\.)?boe\.es/(?:datosabiertos/|diario_boe/xml\.php)")
+# Datos abiertos publicados para reutilizarlos: sus API dan estas direcciones, aunque el robots.txt las excluya para los
+# buscadores. BOE: https://www.boe.es/datosabiertos/ - BOCYL: https://analisis.datosabiertos.jcyl.es/explore/assets/bocyl/
+CON_PERMISO = re.compile(r"https://(?:(?:www\.)?boe\.es/(?:datosabiertos/|diario_boe/xml\.php)"
+                         r"|analisis\.datosabiertos\.jcyl\.es/api/explore/|bocyl\.jcyl\.es/boletines/\d{4}/\d\d/\d\d/xml/)")
 
 
 class Cliente:
