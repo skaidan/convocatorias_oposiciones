@@ -4,10 +4,14 @@
   "bocyl": "2026-12-31",
   "boe": "2026-12-31",
   "boib": "2026-12-31",
+  "boja": "2026-12-31",
+  "bop-alicante": "2026-12-31",
   "bop-avila": "2026-12-31",
   "bop-cordoba": "2026-12-31",
-  "bop-soria": "2026-12-30",
-  "doe": "2026-12-31"
+  "bop-soria": "2026-12-31",
+  "cido": "2026-12-30",
+  "doe": "2026-12-31",
+  "dogv": "2026-12-31"
  },
  "vistas": {
   "bocyl:BOCYL-D-29122026-249-12": {
@@ -60,6 +64,21 @@
    "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-27573",
    "visto": "2026-12-31"
   },
+  "boja:2026/250/21": {
+   "titulo": "Decreto 558/2026, de 23 de diciembre, por el que se aprueba la Oferta de Empleo Público de la Administración General de la Junta de Andalucía para el año 2026.",
+   "url": "https://www.juntadeandalucia.es/boja/2026/250/21",
+   "visto": "2026-12-31"
+  },
+  "boja:2026/250/23": {
+   "titulo": "Resolución de 23 de diciembre de 2026, de la Universidad de Granada, por la que se publica la Oferta de Empleo Público del Personal Técnico, de Gestión y de Administración y Servicios para el año 2026.",
+   "url": "https://www.juntadeandalucia.es/boja/2026/250/23",
+   "visto": "2026-12-31"
+  },
+  "bop-alicante:2026_009177": {
+   "titulo": "CONVOCATORIA TÉCNICO/A DE TRANSFORMACIÓN DIGITAL",
+   "url": "https://www.dip-alicante.es/bop2/pdftotal/2026/12/31_249/2026_009177.pdf",
+   "visto": "2026-12-31"
+  },
   "bop-cordoba:BOP-A-2026-4447": {
    "titulo": "Aprobación de la Oferta de Empleo Público del año 2026",
    "url": "https://bop.dipucordoba.es/visor-pdf/29-12-2026/BOP-A-2026-4447.pdf",
@@ -68,6 +87,11 @@
   "bop-cordoba:BOP-A-2026-4626": {
    "titulo": "Aprobación definitiva del Presupuesto General para el ejercicio 2027",
    "url": "https://bop.dipucordoba.es/visor-pdf/30-12-2026/BOP-A-2026-4626.pdf",
+   "visto": "2026-12-31"
+  },
+  "dogv:2026_41586": {
+   "titulo": "RESOLUCIÓN de 29 de diciembre, de la Presidencia del Consejo de Administración, por la que se publica la oferta pública de empleo de la entidad para el año 2026.",
+   "url": "https://dogv.gva.es/datos/2026/12/30/pdf/2026_41586_es.pdf",
    "visto": "2026-12-31"
   }
  }
