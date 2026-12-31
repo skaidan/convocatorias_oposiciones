@@ -1,0 +1,31 @@
+[
+ {
+  "clave": "bop-cadiz:2026-458.527",
+  "fuente": "bop-cadiz",
+  "titulo": "Ayuntamiento de Rota. Aprobación de la Oferta de Empleo Público del ejercicio 2026.",
+  "organismo": "Ayuntamiento de Rota",
+  "fecha_publicacion": "2026-12-30",
+  "url": "https://www.bopcadiz.es/export/sites/default/.boletines_pdf/2026/12_diciembre/BOP249_30-12-26.pdf#page=15",
+  "tipo": "oferta",
+  "confianza": "alta",
+  "motivo": "Técnico Auxiliar Informática",
+  "docente": false,
+  "texto_leido": true,
+  "plazas": [],
+  "grupo": "",
+  "turnos": [
+   "libre",
+   "promoción interna",
+   "discapacidad"
+  ],
+  "sistema": "",
+  "requisitos": [],
+  "lenguas": [],
+  "teletrabajo": false,
+  "coordenadas": [],
+  "plazo": "",
+  "fin_plazo_estimado": "",
+  "bases_en": "",
+  "temario": []
+ }
+]
