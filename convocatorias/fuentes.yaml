@@ -2,6 +2,7 @@
 # Direcciones: https://www.boe.es/legislacion/otros_diarios_oficiales.php (consultado el 31/12/2026)
 #
 # solo_empleo: la fuente ya viene filtrada; se abre cada anuncio aunque el título no diga nada.
+# solo_local: no se consulta desde GitHub Actions, porque allí no responde.
 # Con `adaptador`, la fuente está activa. Sin él, está pendiente y el informe lo dice.
 fuentes:
   - id: boe
@@ -24,7 +25,9 @@ fuentes:
     web: "https://www.boa.aragon.es/"
     adaptador: html
     url: "https://www.boa.aragon.es/cgi-bin/EBOA/BRSCGI?CMD=VERLST&BASE=BOLE&DOCS=1-200&SEC=BUSQUEDA_FECHA&SEPARADOR=&PUBL={d:%Y%m%d}"
-    documento: 'MLKOB=(?P<id>\d+)&type=pdf'
+    # Los enlaces a los PDF los pone JavaScript; el de "Escuchar" lleva el mismo identificador
+    documento: '(?i)MLKOB(?:=|%3D)(?P<id>\d+)(?:&|%26)type(?:=|%3D)pdf'
+    enlace: "https://www.boa.aragon.es/cgi-bin/EBOA/BRSCGI?CMD=VEROBJ&MLKOB={id}&type=pdf"
     titulo_en: encabezado
     seccion: "Autoridades y Personal"
     solo_empleo: true
@@ -109,13 +112,8 @@ fuentes:
   - id: bor
     nombre: "BOR (La Rioja)"
     ambito: autonomico
-    web: "http://www.larioja.org/bor/es"
-    adaptador: html
-    navegador: true
-    url: "https://web.larioja.org/bor-portada?fecha={d:%Y-%m-%d}"
-    documento: 'referencia=\s*\d+-\d+-PDF-(?P<id>\d+)'
-    titulo_en: enlace
-    fecha_en_pagina: true
+    web: "https://web.larioja.org/bor-portada"
+    # Desde GitHub Actions responde con un control antibots (31/12/2026)
 
   - id: bocm
     nombre: "BOCM (Madrid)"
@@ -421,5 +419,6 @@ fuentes:
     ambito: recopilador
     web: "https://cido.diba.cat/oposicions"
     adaptador: cido
+    solo_local: true                             # no responde a GitHub Actions
     solo_empleo: true
     diario: false

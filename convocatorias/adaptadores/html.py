@@ -6,6 +6,7 @@ url               página del día; admite {d:%d/%m/%Y} y demás formatos de fec
 indice_rss        en vez de url: RSS con un elemento por boletín, del que se toma el del día
 pasos             expresiones regulares: enlaces que hay que seguir hasta llegar al sumario
 documento         expresión regular del enlace al documento, con un grupo <id>
+enlace            dirección del documento a partir de {id}, si la de la web no sirve
 fecha_documento   formato de {fecha} dentro de `documento`
 fecha_en_pagina   exige que la página mencione el día pedido ("30 de diciembre de 2026")
 seccion           solo anuncios cuya ruta de encabezados case con esto
@@ -149,7 +150,7 @@ def analizar(contenido: bytes, fuente: dict, dia: date, url: str) -> list[Anunci
             ident = f"{dia.year}-{m['id']}" if fuente.get("id_con_anio") else m["id"]
             if not suyo or not seccion_ok.search(ruta) or ident in salida:
                 continue
-            enlace = urljoin(url, href)
+            enlace = fuente["enlace"].format(id=m["id"]) if "enlace" in fuente else urljoin(url, href)
             salida[ident] = Anuncio(
                 fuente=fuente["id"], id=ident, titulo=suyo, fecha=dia, url=enlace, url_texto=enlace,
                 organismo=organismo if organismo_en != "encabezado" else encabezados[niveles[-1]] if niveles else "",

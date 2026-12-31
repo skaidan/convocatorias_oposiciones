@@ -460,10 +460,9 @@ def test_navegador(web_js):
 
 
 def test_boa():
-    h = """<h1>Boletín Oficial de Aragón</h1><a href="BRSCGI?CMD=VEROBJ&MLKOB=1481481180202&type=pdf">Boletín</a>
+    h = """<h1>Boletín Oficial de Aragón</h1><a href="https://docreader.readspeaker.com/?url=x%26MLKOB%3D1481481180202%26type%3Dpdf">Escuchar</a>
     <h2>II. Autoridades y Personal</h2><h3>b) Oposiciones y concursos</h3><h3></h3><h4>DEPARTAMENTO DE SANIDAD</h4>
     <h5>RESOLUCIÓN de un puesto de Jefatura de Grupo de Informática.</h5><a href="/cgi-bin/EBOA/BRSCGI?CMD=VERDOC&DOCR=9">Ver</a>
-    <a href="BRSCGI?CMD=VEROBJ&MLKOB=1481499360505&type=pdf">PDF</a>
     <a href="https://docreader.readspeaker.com/?url=x%26MLKOB%3D1481499360505%26type%3Dpdf">Escuchar</a>
     <a href="BRSCGI?CMD=VEROBJ&MLKOB=1481500370505">Firma</a>
     <h2>III. Otras Disposiciones</h2><h4>COMARCA</h4><h5>ORDEN</h5><a href="BRSCGI?CMD=VEROBJ&MLKOB=2&type=pdf">PDF</a>""".encode()
@@ -483,17 +482,10 @@ def test_docm():
     assert html.analizar(h, FUENTES["docm"], date(2026, 12, 29), url) == []
 
 
-def test_bor():
-    h = """<h3>II. AUTORIDADES Y PERSONAL</h3><h5>SERVICIO RIOJANO DE SALUD</h5><ul><li><a href="https://ias1.larioja.org/boletin/Bor_Boletin_visor_Servlet?referencia=
-44116430-1-PDF-581878
-     ">TÉCNICO: se convocan pruebas selectivas</a><a href="https://web.larioja.org/bor-portada/boranuncio?n=
-44089507-4-HTML-581878-X
- ">html</a></li></ul>"""
-    fecha = "<div>Miércoles 30 de diciembre de 2026</div>"
-    [a] = html.analizar((fecha + h).encode(), FUENTES["bor"], DIA, "https://web.larioja.org/bor-portada")
-    assert (a.id, a.organismo, a.titulo) == ("581878", "SERVICIO RIOJANO DE SALUD", "TÉCNICO: se convocan pruebas selectivas")
-    assert a.url == "https://ias1.larioja.org/boletin/Bor_Boletin_visor_Servlet?referencia=44116430-1-PDF-581878"
-    assert html._listo(FUENTES["bor"], DIA).search(fecha + h) and not html._listo(FUENTES["bor"], DIA).search(h)
+def test_html_con_navegador_espera_a_la_fecha():
+    f = {"documento": r"/(?P<id>\d+)\.pdf", "fecha_en_pagina": True}
+    enlace = '<a href="/1.pdf">'
+    assert html._listo(f, DIA).search("Miércoles 30 de diciembre de 2026" + enlace) and not html._listo(f, DIA).search(enlace)
 
 
 def test_borm():

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 from datetime import date, datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -52,6 +53,9 @@ def main(argv: list[str] | None = None) -> int:
         fuentes = [f for f in fuentes if f["id"] in a.fuente]
     activas = [f for f in fuentes if f.get("adaptador")]
     pendientes = [f for f in fuentes if not f.get("adaptador")]
+    if os.environ.get("GITHUB_ACTIONS") and a.orden == "informe":
+        pendientes += [{**f, "nombre": f"{f['nombre']}, solo desde tu ordenador"} for f in activas if f.get("solo_local")]
+        activas = [f for f in activas if not f.get("solo_local")]
 
     if a.orden == "fuentes":
         for f in fuentes:
