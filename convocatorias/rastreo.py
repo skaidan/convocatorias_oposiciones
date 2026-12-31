@@ -29,6 +29,9 @@ def analizar(anuncio: Anuncio, texto: str, leido: bool = True) -> Convocatoria |
     veredicto = clasificar(contexto, texto)
     if not veredicto:
         return None
+    if veredicto[0] == "revisar" and not clasificar(contexto) and not ex.plazas(anuncio.titulo, texto) and (
+            es_docente(contexto) or tipo_anuncio(anuncio.titulo) in ("tramite", "anulacion")):
+        return None                  # listas o tribunales de otra profesión que citan de pasada a alguien de informática
     completo = f"{anuncio.titulo}\n{texto}"
     plazas = ex.plazas(anuncio.titulo, texto)
     if plazas:                       # "una plaza de... Programador/a" despeja la duda

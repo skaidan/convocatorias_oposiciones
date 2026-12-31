@@ -65,7 +65,8 @@ TIPOS = (
     ("correccion", r"correccio\w* d|correccion de err|corrig|modific|rectific"),
     ("tramite", r"admitid|admes|excluid|aprobad[oa]s|aspirantes que|han superado|calificacion|tribunal calificador"
                 r"|organo de seleccion|se nombra|nombramiento|se resuelve|adjudica|lista (?:provisional|definitiva)"
-                r"|fecha.{0,30}ejercicio|desiert[ao]"),
+                r"|fecha.{0,30}ejercicio|desiert[ao]|nomenament|llista (?:provisional|definitiva)|adscripcion definitiva"
+                r"|(?:finalizad[ao]|resuelt[ao]) (?:la|el) (?:convocatoria|proceso|concurso)"),
     ("temario", r"programa de temas|aprueba\w* (?:el|los) (?:programa|temario)"),
     ("provision", r"libre designacion|lliure designacio|concurso (?:de )?(?:traslado|especifico|general)|provision de puestos?"),
     ("bolsa", r"\bbolsas?\b|\bborsa\b|lista de espera|interin|temporal"),
@@ -123,7 +124,7 @@ def clasificar(titulo: str, texto: str = "") -> tuple[str, str] | None:
         # Contexto: la misma línea o los 160 caracteres anteriores
         previo = n[max(0, m.start() - 160):m.start()]
         linea = n[m.end():].split("\n", 1)[0][:80]
-        requisito = re.search(r"titul|grado en|posesion|equivalente|licenciatura|diplomatura|vocal|secretari", previo[-110:])
+        requisito = re.search(r"titul|grado en|posesion|equivalente|licenciatura|diplomatura|vocal|secretari|president|suplent|tribunal", previo[-110:])
         if CONTEXTO.search(previo + " " + linea) and not requisito:
             return "alta", frase
         dudoso = dudoso or frase

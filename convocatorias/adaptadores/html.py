@@ -13,8 +13,8 @@ ignorar_parrafo   párrafos que no son títulos
 titulo_en         "anterior" (párrafo previo, por defecto), "mismo" (el párrafo que contiene el enlace),
                   "parrafo" (ese mismo párrafo, enlace incluido), "enlace" (el texto del propio enlace),
                   "lista" (listas anidadas: el texto del <li>; el organismo, el del <li> que lo contiene),
-                  "enlace_anterior" o "encabezado" (el último; el organismo es el de encima)
-quitar_de_titulo  expresión regular de lo que sobra en el título
+                  "li_siguiente" (el <li> que sigue al del enlace), "enlace_anterior" o "encabezado" (el último; el organismo es el de encima)
+quitar_de_titulo  expresión regular de lo que sobra en el título; quitar_de_organismo, en el organismo
 organismo_en      "encabezado" (por defecto) o "parrafo" (el que precede al título)
 navegador         la web necesita JavaScript. Con `acciones` para llegar al día (admiten formatos de fecha)
                   y `senal`, un texto que demuestra que la página cargó
@@ -106,6 +106,7 @@ def analizar(contenido: bytes, fuente: dict, dia: date, url: str) -> list[Anunci
     enlace_previo = ""
     organismo_en = fuente.get("organismo_en", "encabezado")
     sobra = re.compile(fuente.get("quitar_de_titulo", r"(?!)"))
+    sobra_org = re.compile(fuente.get("quitar_de_organismo", r"(?!)"))
     encabezados: dict[int, str] = {}
     parrafos: list[str] = []                     # desde el último documento
     titulo = organismo = ""
@@ -140,6 +141,10 @@ def analizar(contenido: bytes, fuente: dict, dia: date, url: str) -> list[Anunci
                 if not superior:
                     continue
                 suyo, organismo = _de_lista(contenedor), _de_lista(superior)
+            elif titulo_en == "li_siguiente":
+                contenedor = nodo.find_parent("li")
+                siguiente = contenedor and contenedor.find_next_sibling("li")
+                suyo = _texto(siguiente) if siguiente else ""
             elif titulo_en == "encabezado":
                 suyo = encabezados[max(encabezados)] if encabezados else ""
             elif titulo_en in ("mismo", "parrafo"):
@@ -164,9 +169,12 @@ def analizar(contenido: bytes, fuente: dict, dia: date, url: str) -> list[Anunci
             if not suyo or not seccion_ok.search(ruta) or ident in salida:
                 continue
             enlace = urljoin(url, href)
+            if organismo_en == "encabezado" and titulo_en != "lista":
+                organismo = encabezados[niveles[-1]] if niveles else ""
+            organismo = sobra_org.sub("", organismo)
             salida[ident] = Anuncio(
                 fuente=fuente["id"], id=ident, titulo=suyo, fecha=dia, url=enlace, url_texto=enlace,
-                organismo=organismo if organismo_en != "encabezado" or titulo_en == "lista" else encabezados[niveles[-1]] if niveles else "",
+                organismo=organismo,
                 seccion=ruta,
             )
     return list(salida.values())

@@ -9,7 +9,7 @@ from datetime import date, datetime
 import pytest
 
 from convocatorias import extraccion as ex
-from convocatorias.adaptadores import boe, boja, bopv, cido, html, opencms, rss, valencia
+from convocatorias.adaptadores import boe, boja, bopv, castellon, cido, girona, html, huelva, laspalmas, opencms, rss, valencia
 from convocatorias.cli import cargar_fuentes
 from convocatorias.filtro import clasificar, normalizar, parece_empleo, tipo_anuncio
 from convocatorias.historico import Historico
@@ -436,6 +436,8 @@ def web_js(tmp_path):
     (tmp_path / "marco.html").write_text("<meta charset=utf-8>" + marco, "utf-8")
     (tmp_path / "alicante.html").write_text("""<meta charset=utf-8><input type=date onchange="document.getElementById('c').innerHTML=
       '<h5>AYTO</h5><a href=/pdftotal/'+this.value.replaceAll('-','/')+'_1/2026_000001.pdf>Bolsa de empleo</a>'"><div id=c></div>""", "utf-8")
+    (tmp_path / "huelva.html").write_text('<iframe src="huelva2.html"></iframe>', "utf-8")
+    (tmp_path / "huelva2.html").write_text(HUELVA, "utf-8")
     (tmp_path / "valencia.html").write_text(VALENCIA, "utf-8")
     manejador = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(tmp_path))
     servidor = http.server.ThreadingHTTPServer(("127.0.0.1", 0), manejador)
@@ -592,3 +594,77 @@ let p=0,n=25,d='';function buscar(){d=document.getElementById('h').value;p=0;if(
 function pinta(){let s='<div>miércoles 30 de diciembre de 2026</div><nav><a href="#" aria-label="Next Page" onclick="p++;setTimeout(pinta,200);return false">N</a><select aria-label="Rows Per Page" onchange="n=+this.value;p=0;setTimeout(pinta,200)"><option>25</option><option '+(n==100?'selected':'')+'>100</option></select><span>Mostrando del '+(p*n+1)+' al '+Math.min(128,p*n+n)+' de 128</span></nav>';
 for(let i=p*n+1;i<=Math.min(128,p*n+n);i++)s+='<div><div><div><a href="#">Anuncio del Ayuntamiento de Ayora sobre la aprobación número '+i+'.</a></div><span><b>Nº registro:</b> <i>2026/'+i+'</i> Fecha publicación: <a href="#">30/12/2026</a></span></div><div><a href="#">Ver HTML</a></div></div>';
 document.getElementById('r').innerHTML=s}</script>"""
+
+
+HUELVA = """<meta charset=utf-8><script>function DescargarPDF(n){window.open('/bop/pdf/'+n)}setTimeout(()=>{document.getElementById('c').innerHTML=
+`<p>BOP número. 250: 31/12/2026</p><h3>Administración Local</h3><div><div>Ayuntamiento de Beas (31/12/2026)<br>Bases de una plaza de Auxiliar</div>
+<div><figure><button>Descargar PDF</button><a href="javascript:DescargarPDF('Anuncio_389949_BOP-250_2026.pdf')">Descarga</a></figure><figure><a href="x">Verifica</a></figure></div></div>`},500)</script><div id=c></div>"""
+
+
+def test_huelva(web_js):
+    cliente, base = web_js
+    f = {**FUENTES["bop-huelva"], "url": base + "huelva.html"}
+    [a] = huelva.leer(cliente, f, date(2026, 12, 31))
+    assert (a.id, a.organismo, a.titulo) == ("2026-389949", "Ayuntamiento de Beas", "Bases de una plaza de Auxiliar")
+    assert a.url == base + "bop/pdf/Anuncio_389949_BOP-250_2026.pdf"
+    assert huelva.leer(cliente, f, DIA) == []
+
+
+def test_girona():
+    def pagina(n, fecha):
+        return f"""<h1>Bop número: {n}/0 - {fecha}</h1><h2>Consells comarcals</h2><ul><li><a href="https://ssl4.ddgi.cat/bopV1/pdf/2026/{n}/2026{n}011469.pdf">
+        11469 - CONSELL COMARCAL DEL PLA DE L'ESTANY - Aprovació de les bases i la convocatòria del procés selectiu d'un/a tècnic/a mitjà/na d'Informàtica</a></li></ul>""".encode()
+    c = ClienteFalso({girona.BASE + "/": pagina(251, "31/12/2026"), girona.BASE + "/mostra-bop/2026-12-30/2026/250": pagina(250, "30/12/2026")})
+    f = FUENTES["bop-girona"]
+    [a] = girona.leer(c, f, date(2026, 12, 31))
+    assert (a.id, a.organismo) == ("2026-11469", "CONSELL COMARCAL DEL PLA DE L'ESTANY")
+    assert clasificar(a.titulo)[0] == "alta" and tipo_anuncio(a.titulo) == "convocatoria"
+    assert "/250/" in girona.leer(c, f, DIA)[0].url
+    assert girona.leer(c, f, date(2026, 12, 25)) == []
+    c.paginas[girona.BASE + "/"] = pagina(1, "04/01/2027")
+    assert len(girona.leer(c, f, DIA)) == 1
+
+
+def test_castellon():
+    h = """<div>Boletines anteriores</div><a href="#"><table><tr><td>Nº 158</td></tr><tr><td>jueves 31</td></tr><tr><td>Diciembre</td></tr><tr><td>2026</td></tr></table></a>
+    <table><tr><td>Sumario BOP Nº 158</td><td>31/12/2026</td></tr></table><h3>ADMINISTRACIÓN LOCAL</h3><b>AJUNTAMENT D'ALMASSORA</b>
+    <div><a href="/PortalBOP/api/descargarAnuncio/es/B2oie3hPEE"><span>ui-button</span></a> <span>Bases de cuatro plazas de conserje</span></div>
+    <div><a href="/PortalBOP/api/descargarAnuncio/es/Q0JdZ4Vbof"></a> <span>Reglamento de carrera</span></div>""".encode()
+    c, f = ClienteFalso({castellon.WEB: h}), FUENTES["bop-castellon"]
+    a, b = castellon.leer(c, f, date(2026, 12, 31))
+    assert (a.titulo, a.organismo, b.organismo) == ("Bases de cuatro plazas de conserje", "AJUNTAMENT D'ALMASSORA", "AJUNTAMENT D'ALMASSORA")
+    assert a.url == "https://bop.dipcas.es/PortalBOP/api/descargarAnuncio/es/B2oie3hPEE" and a.id.startswith("20261231-")
+    assert castellon.leer(c, f, DIA) == []
+
+
+def test_toledo():
+    h = """<h1>Boletín número 248 publicado el día 30/12/2026</h1><a href="DocGet?bop=248&insert_year=2026">Completo</a><h2>Tipo Anunciante : Diputación</h2>
+    <h3>Anunciante : DIPUTACIÓN PROVINCIAL DE TOLEDO</h3><ul><li><div><strong>Número de inserción :</strong>6084 <a href="DocGet?id=26126124;0&insert_number=6084&insert_year=2026">Ver anuncio</a></div></li>
+    <li><strong>Resumen/Asunto :</strong> Convocatoria de una plaza.</li></ul>""".encode()
+    f = FUENTES["bop-toledo"]
+    [a] = html.analizar(h, f, DIA, f["url"].format(d=DIA))
+    assert (a.id, a.organismo, a.titulo) == ("26126124", "DIPUTACIÓN PROVINCIAL DE TOLEDO", "Convocatoria de una plaza.")
+    assert a.url == "https://bop.diputoledo.es/webEbop/DocGet?id=26126124;0&insert_number=6084&insert_year=2026"
+
+
+def test_falsos_avisos_de_valencia():
+    def ver(titulo, texto):
+        return analizar(Anuncio(fuente="bop-valencia", id="1", titulo=titulo, fecha=DIA, url="u"), texto)
+    assert ver("Anuncio sobre la relación definitiva de personas admitidas y excluidas de la convocatoria de una plaza de ingeniero/a técnico/a de obras públicas.",
+               "Tribunal. Presidenta: la Jefa del Servicio TIC del Ayuntamiento.") is None
+    c = ver("Anuncio sobre el acuerdo de adscripción definitiva de un puesto de trabajo, una vez finalizada la convocatoria para su provisión.",
+            "Puesto de Jefatura Sección (TD), categoría Informático.")
+    assert c.tipo == "tramite"
+    assert ver("Lista definitiva de admitidos.", "Una plaza de Técnico Informático, turno libre.").confianza == "alta"
+
+
+def test_las_palmas():
+    h = """<strong>SUMARIO DEL ANEXO Nº</strong> <strong>156 , DE FECHA</strong> <strong>30-12-26</strong><a href="../boletines/2026/30-12-26/a30-12-26.pdf">Descargar Anexo</a>
+    <b>III. ADMINISTRACIÓN LOCAL</b><p><i>EXCMO. CABILDO INSULAR DE FUERTEVENTURA</i><br>- Bases de 1 plaza de Técnico/a Medio<br>- Bases de 2 plazas de Técnico/a
+    en Informática<br><i>EXCMO. AYUNTAMIENTO DE ARRECIFE</i><br>- Oferta de Empleo Público (2026)</p>""".encode("cp1252")
+    a, b, c = laspalmas.analizar(h, "bop-laspalmas", DIA)
+    assert (b.titulo, b.organismo) == ("Bases de 2 plazas de Técnico/a en Informática", "EXCMO. CABILDO INSULAR DE FUERTEVENTURA")
+    assert c.organismo == "EXCMO. AYUNTAMIENTO DE ARRECIFE" and b.url == "https://www.boplaspalmas.net/boletines/2026/30-12-26/a30-12-26.pdf"
+    assert analizar(b, b.texto).plazas[0].numero == 2
+    vacio = "<strong>SUMARIO DEL BOLETÍN Nº</strong> , DE FECHA <strong>30-12-26</strong>".encode("cp1252")
+    assert laspalmas.analizar(vacio, "bop-laspalmas", DIA) == []

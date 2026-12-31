@@ -252,6 +252,8 @@ fuentes:
     nombre: "BOP Castellón"
     ambito: provincial
     web: "http://bop.dipcas.es/PortalBOP/boletin.do"
+    adaptador: castellon
+    diario: false                                # martes, jueves y sábados
 
   - id: bop-ciudadreal
     nombre: "BOP Ciudad Real"
@@ -287,6 +289,7 @@ fuentes:
     nombre: "BOP Girona"
     ambito: provincial
     web: "http://www.ddgi.cat/"
+    adaptador: girona
 
   - id: bop-granada
     nombre: "BOP Granada"
@@ -305,6 +308,8 @@ fuentes:
     nombre: "BOP Huelva"
     ambito: provincial
     web: "https://sede.diphuelva.es/servicios/bop"
+    adaptador: huelva
+    solo_ultimo: true
 
   - id: bop-huesca
     nombre: "BOP Huesca"
@@ -320,6 +325,8 @@ fuentes:
     nombre: "BOP Las Palmas"
     ambito: provincial
     web: "http://www.boplaspalmas.com"
+    adaptador: laspalmas                         # solo títulos: no hay PDF por anuncio
+    diario: false                                # lunes, miércoles y viernes
 
   - id: bop-leon
     nombre: "BOP León"
@@ -406,6 +413,12 @@ fuentes:
     nombre: "BOP Toledo"
     ambito: provincial
     web: "http://bop.diputoledo.es/webEbop/inicio.jsp"
+    adaptador: html
+    url: "https://bop.diputoledo.es/webEbop/ebopResumen.jsp?publication_date={d:%d/%m/%Y}&publication_date_to={d:%d/%m/%Y}"
+    documento: 'DocGet\?id=(?P<id>\d+);\d+&insert_number='
+    titulo_en: li_siguiente
+    quitar_de_titulo: '^Resumen/Asunto\s*:\s*'
+    quitar_de_organismo: '^Anunciante\s*:\s*'
 
   - id: bop-valencia
     nombre: "BOP Valencia"
