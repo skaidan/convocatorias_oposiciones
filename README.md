@@ -3,7 +3,8 @@
 Busca cada día plazas públicas de informática en los boletines oficiales de España y
 genera un informe solo con lo que no había salido antes.
 
-**Tu perfil** está en `convocatorias/perfil.yaml`: grupos a los que puedes optar y lenguas cooficiales que puedes acreditar. El informe pone arriba lo
+**Tu perfil** está en `convocatorias/perfil.yaml`: grupos a los que puedes optar, lenguas cooficiales que puedes acreditar y,
+si quieres ordenar por distancia, de dónde quieres estar cerca (`cerca_de`). El informe pone arriba lo
 que encaja y avisa de lo que no, sin ocultar nada. Es orientativo: manda lo que digan las bases.
 
 **Cobertura actual: 19 de 63 boletines**: BOE, Andalucía, Aragón, Canarias, Castilla y León, Comunitat Valenciana, Extremadura, Murcia,

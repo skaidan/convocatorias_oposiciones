@@ -51,6 +51,8 @@ class Convocatoria:
     sistema: str = ""
     requisitos: list[str] = field(default_factory=list)
     lenguas: list[str] = field(default_factory=list)     # cooficiales que se piden
+    teletrabajo: bool = False
+    coordenadas: list[float] = field(default_factory=list)
     plazo: str = ""
     fin_plazo_estimado: str = ""
     bases_en: str = ""

@@ -762,3 +762,25 @@ def test_plazo_en_dias_naturales():
     t = "deberán solicitarlo mediante instancia, en el plazo de veinte días naturales contados a partir del siguiente al de la fecha de la publicación de esta convocatoria en el «Boletín Oficial del Estado», y se dirigirán al Sr. Rector."
     from convocatorias.extraccion import plazo
     assert plazo(t, date(2026, 12, 28), "boe")[1] == "2027-01-18"      # el 17 es domingo
+
+
+def test_distancia():
+    from convocatorias.lugar import PROVINCIAS, distancia
+    from convocatorias.modelos import Convocatoria
+    def d(fuente, titulo="", organismo="", **k):
+        return distancia(Convocatoria("k", fuente, titulo, organismo, "2026-12-30", "u", "convocatoria", "alta", "m", **k), "Granada")
+    assert len(PROVINCIAS) == 52
+    assert d("bop-granada") == (0, "provincia de Granada")
+    assert "provincia de Córdoba, a unos 13" in d("boe", "Resolución del Ayuntamiento de Cabra (Córdoba), referente a una plaza")[1]
+    assert "Asturias" in d("boe", "Resolución de la Universidad de Oviedo", teletrabajo=True)[1] and "teletrabajo" in d("bopa", teletrabajo=True)[1]
+    assert d("boja", "Resolución de la Universidad de Granada")[0] == 0
+    assert d("boja", "Decreto de la Junta", "Consejería")[1].startswith("entre 0 y ")
+    assert d("boe", "Resolución de la Subsecretaría", "MINISTERIO DEL INTERIOR") == (400, "destino sin concretar")
+    assert d("bocyl", "Acuerdo de la Junta de Castilla y León")[1].startswith("entre ")
+    assert d("bop-jaen")[0] < d("bop-sevilla")[0] < d("bop-gipuzkoa")[0]
+    assert "km de Granada" in d("cido", coordenadas=[41.45, 2.24])[1]
+    assert distancia(Convocatoria("k", "boe", "", "", "", "", "", "", ""), "") == (0, "")
+    from convocatorias.cli import cargar_fuentes
+    from convocatorias.lugar import provincias
+    for f in cargar_fuentes():
+        assert f["id"] in ("boe", "cido") or provincias(Convocatoria("k", f["id"], "", "", "", "", "", "", "")), f["id"]

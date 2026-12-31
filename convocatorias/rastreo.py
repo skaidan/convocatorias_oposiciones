@@ -52,6 +52,7 @@ def analizar(anuncio: Anuncio, texto: str, leido: bool = True) -> Convocatoria |
     for campo, valor in anuncio.datos.items():       # lo que da la fuente manda sobre lo deducido
         if valor:
             setattr(conv, campo, valor)
+    conv.teletrabajo = bool(re.search(r"teletrabajo(?!\s*:\s*no\b)|teletreball", completo, re.I))
     conv.lenguas = ex.lenguas("\n".join([completo, *conv.requisitos]))
     return conv
 

@@ -57,7 +57,9 @@ def analizar(contenido: bytes, fuente: str, dia: date) -> list[Anuncio]:
             titulo=v("titol"), fecha=dia,
             url=v("urlCido") or v("urlWeb"), organismo=v("institucioDesenvolupat"),
             texto="\n".join(x for x in lineas if x),
-            datos={"plazas": [Plaza(re.sub(r"^\d+ pla(?:ça|ces) (?:de |d')", "", v("titol")), plazas)] if plazas else [],
+            # las estatales traen la dirección del ministerio, no la de la plaza
+            datos={"coordenadas": [c["latitud"], c["longitud"]] if c.get("latitud") and "l'Estat" not in v("ambit") else [],
+                   "plazas": [Plaza(re.sub(r"^\d+ pla(?:ça|ces) (?:de |d')", "", v("titol")), plazas)] if plazas else [],
                    "tipo": "tramite" if cerrado else "", "plazo": plazo, "grupo": v("grupTitulacio").split(" ")[0],
                    "sistema": SISTEMAS.get(c.get("idSistemaSeleccio"), ""),
                    "fin_plazo_estimado": "" if cerrado else v("dataFinalitzacio")[:10], "turnos": ["libre"],
