@@ -615,7 +615,7 @@ def test_girona():
         return f"""<h1>Bop número: {n}/0 - {fecha}</h1><h2>Consells comarcals</h2><ul><li><a href="https://ssl4.ddgi.cat/bopV1/pdf/2026/{n}/2026{n}011469.pdf">
         11469 - CONSELL COMARCAL DEL PLA DE L'ESTANY - Aprovació de les bases i la convocatòria del procés selectiu d'un/a tècnic/a mitjà/na d'Informàtica</a></li></ul>""".encode()
     c = ClienteFalso({girona.BASE + "/": pagina(251, "31/12/2026"), girona.BASE + "/mostra-bop/2026-12-30/2026/250": pagina(250, "30/12/2026")})
-    f = FUENTES["bop-girona"]
+    f = {"id": "bop-girona"}
     [a] = girona.leer(c, f, date(2026, 12, 31))
     assert (a.id, a.organismo) == ("2026-11469", "CONSELL COMARCAL DEL PLA DE L'ESTANY")
     assert clasificar(a.titulo)[0] == "alta" and tipo_anuncio(a.titulo) == "convocatoria"
@@ -668,3 +668,13 @@ def test_las_palmas():
     assert analizar(b, b.texto).plazas[0].numero == 2
     vacio = "<strong>SUMARIO DEL BOLETÍN Nº</strong> , DE FECHA <strong>30-12-26</strong>".encode("cp1252")
     assert laspalmas.analizar(vacio, "bop-laspalmas", DIA) == []
+
+
+def test_robots():
+    from convocatorias.robots import permite
+    r = "User-Agent: *\nCrawl-delay: 10\nDisallow: /bopV1\nDisallow: /bop\nAllow: /bop/avisos\nDisallow: /*.pdf$\n#x\nUser-agent: Yandex\nDisallow: /"
+    a = "convocatorias-oposiciones/0.1"
+    assert not permite(r, a, "https://x/bopV1/pdf/1.pdf") and not permite(r, a, "https://x/bop?d=1")
+    assert permite(r, a, "https://x/bop/avisos") and permite(r, a, "https://x/web") and not permite(r, a, "https://x/web/a.pdf")
+    assert permite("", a, "https://x/") and permite("User-agent: *\nDisallow:", a, "https://x/")
+    assert not permite(r, "yandex", "https://x/web")

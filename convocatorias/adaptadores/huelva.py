@@ -60,13 +60,12 @@ def analizar(contenido: str, fuente: str, dia: date, plantilla: str) -> list[Anu
     salida = {}
     for a in sopa.find_all("a", href=PDF):
         nombre, numero = PDF.search(a["href"]).groups()
-        caja = a.parent
-        while caja and f"({m[1]})" not in caja.get_text(" "):
-            caja = caja.parent
-        textos = [" ".join(t.split()) for t in caja.find_all(string=True)] if caja else []
-        textos = " ".join(x for x in textos if x).split(f"({m[1]})")
-        if len(textos) != 2:
-            raise ValueError("el BOP de Huelva ha cambiado de formato")
+        fecha = re.compile(rf"\(\s*{m[1]}\s*\)")
+        caja = next((x for x in a.parents if fecha.search(x.get_text(" "))), sopa)
+        texto = " ".join(caja.get_text(" ").split())
+        if len({PDF.search(x["href"])[2] for x in caja.find_all("a", href=PDF)}) != 1:
+            raise ValueError(f"no se distingue el anuncio {numero}: {texto[:120]}")
+        textos = fecha.split(texto, maxsplit=1)
         titulo = re.split(r"\s+(?:Descarg|Verific)\w*", textos[1])[0].strip()
         url = plantilla.format(nombre)
         salida[numero] = Anuncio(fuente=fuente, id=f"{dia.year}-{numero}", titulo=titulo, fecha=dia, url=url, url_texto=url,

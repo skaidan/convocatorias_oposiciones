@@ -4,6 +4,7 @@ from __future__ import annotations
 import io
 import re
 import time
+from urllib.parse import urlsplit
 
 import requests
 from bs4 import BeautifulSoup
@@ -11,6 +12,7 @@ from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
 from .navegador import Navegador
+from .robots import permite
 
 AGENTE = "convocatorias-oposiciones/0.1 (+https://github.com/skaidan/convocatorias_oposiciones)"
 
@@ -26,6 +28,8 @@ class Cliente:
         self._memoria: dict[str, tuple[bytes, str]] = {}
         self._caidas: dict[str, Exception] = {}  # no se repite la espera por la misma dirección
         self._ultimo = b""
+        self._robots: dict[str, str] = {}
+        self.vetadas: dict[str, str] = {}        # dominio -> primera ruta que su robots.txt pide no leer
         self.sesion = requests.Session()
         self.sesion.headers["User-Agent"] = AGENTE
         politica = Retry(total=reintentos, connect=min(1, reintentos), backoff_factor=2, status_forcelist=(429, 500, 502, 503, 504))
@@ -39,6 +43,7 @@ class Cliente:
             return self._memoria[url]
         if url in self._caidas:
             raise self._caidas[url]
+        self._mirar_robots(url)
         falta = self.pausa - (time.monotonic() - self._ultima)
         if falta > 0:
             time.sleep(falta)
@@ -59,13 +64,29 @@ class Cliente:
         return respuesta
 
     def html_con_navegador(self, url: str, listo: re.Pattern, acciones: list[dict], senal: str = "") -> bytes:
+        self._mirar_robots(url)
         self._ultimo = b""
         self._ultimo = self.navegador.html(url, listo, acciones, senal)
         return self._ultimo
 
     def con_navegador(self, url: str, guion):
         """Para webs que hay que manejar paso a paso: guion(pagina) devuelve lo leído."""
+        self._mirar_robots(url)
         return self.navegador.ejecutar(url, guion)
+
+    def _mirar_robots(self, url: str) -> None:
+        p = urlsplit(url)
+        web = f"{p.scheme}://{p.netloc}"
+        if web not in self._robots:
+            self._robots[web] = ""
+            try:
+                r = self.sesion.get(web + "/robots.txt", timeout=10)
+                if r.ok and "html" not in r.headers.get("Content-Type", ""):
+                    self._robots[web] = r.content.decode("utf-8", "replace")
+            except requests.exceptions.RequestException:
+                pass
+        if not permite(self._robots[web], AGENTE, url):
+            self.vetadas.setdefault(p.netloc, p.path)
 
     @property
     def recibido(self) -> str:

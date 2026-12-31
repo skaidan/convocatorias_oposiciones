@@ -8,7 +8,7 @@ Objetivo: no perder ninguna plaza pública de informática de municipios, diputa
 |---|---|---|---|
 | 1. BOE, sección II.B | 1 | Estado, universidades y el anuncio de las convocatorias locales, que suele abrir el plazo | Hecha |
 | 2. Boletines autonómicos | 17 + Ceuta y Melilla | Plazas de cada comunidad. En las 7 uniprovinciales, también las locales | 10 de 19 |
-| 3. Boletines provinciales | 43 | Bases completas (requisitos y temario) de ayuntamientos y diputaciones | 13 de 43 |
+| 3. Boletines provinciales | 43 | Bases completas (requisitos y temario) de ayuntamientos y diputaciones | 12 de 43 |
 | 4. Tablones y sedes electrónicas | Miles | Bolsas, interinidades y contratos temporales que a veces no llegan a un boletín | Pendiente |
 | 5. Empresas públicas, consorcios y universidades | Por inventariar | Personal laboral que se anuncia solo en su web | Pendiente |
 
@@ -34,7 +34,9 @@ Tres boletines más para probar los lectores genéricos de HTML y RSS.
 
 ### Fase 3. Boletines provinciales
 - [x] Córdoba, Ávila, Soria, Alicante, Valencia, Sevilla, Granada, Gipuzkoa
-- [x] Girona, Toledo, Castellón, Huelva (solo ofrece el último boletín) y Las Palmas (solo títulos)
+- [x] Toledo, Castellón, Huelva (solo ofrece el último boletín) y Las Palmas (solo títulos)
+- [ ] **Girona: necesita permiso.** El lector está hecho y funciona, pero el robots.txt de la Diputación pide que los programas no lean su BOP. Escribir a bop@ddgi.cat; mientras, el CIDO cubre Cataluña si responde desde tu ordenador
+- [ ] Revisar qué webs avisan en el informe de que su robots.txt pide no leerlas
 - [ ] Las Palmas: separar los anuncios dentro del PDF del boletín entero, para no perder los que no nombran el puesto en el título
 - [ ] **Bizkaia y A Coruña: necesitan actuación manual**, como Madrid y Galicia. Bizkaia pide resolver un código de imagen y no se va a esquivar; A Coruña no carga desde el entorno de desarrollo. Hace falta el sumario de un día guardado como página web, o encontrar otra vía oficial
 - [ ] Buscar más provincias con la plataforma de Sevilla y Granada: su lector (`opencms`) solo necesita la dirección

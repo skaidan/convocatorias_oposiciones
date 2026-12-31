@@ -68,6 +68,8 @@ def rastrear(cliente, fuente: dict, historico: Historico, hoy: date) -> Resultad
     r = Resultado(fuente, historico.dias_a_leer(fuente["id"], hoy))
     leer = ADAPTADORES[fuente["adaptador"]]
     completo_hasta, seguido = None, True
+    if hasattr(cliente, "vetadas"):
+        cliente.vetadas.clear()
     for dia in r.dias:
         fallo = False
         try:
@@ -100,6 +102,8 @@ def rastrear(cliente, fuente: dict, historico: Historico, hoy: date) -> Resultad
         seguido = seguido and not fallo
         if seguido:
             completo_hasta = dia
+    for web, ruta in getattr(cliente, "vetadas", {}).items():
+        r.avisos.append(f"el robots.txt de {web} pide que los programas no lean {ruta}")
     if completo_hasta:
         previo = historico.leido_hasta.get(fuente["id"], "")
         historico.leido_hasta[fuente["id"]] = max(previo, completo_hasta.isoformat())
