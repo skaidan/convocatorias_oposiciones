@@ -588,7 +588,7 @@ def test_valencia(web_js):
 
 VALENCIA = """<meta charset=utf-8><a href="#" onclick="document.getElementById('f').innerHTML=F;return false" title="Castellà">CAS</a><div id=f><label>Des de<input></label></div><div id=r></div>
 <script>const F='<label>Desde<input id=d></label><label>Hasta<input id=h></label><button onclick="buscar()">x Buscar</button><button>Limpiar</button>';
-let p=0,n=25,d='';function buscar(){d=document.getElementById('h').value;p=0;if(d.startsWith('30'))setTimeout(pinta,300)}
+let p=0,n=25,d='';function buscar(){d=document.getElementById('h').value;p=0;if(d.startsWith('30'))setTimeout(pinta,1500)}
 function pinta(){let s='<div>miércoles 30 de diciembre de 2026</div><nav><a href="#" aria-label="Next Page" onclick="p++;setTimeout(pinta,200);return false">N</a><select aria-label="Rows Per Page" onchange="n=+this.value;p=0;setTimeout(pinta,200)"><option>25</option><option '+(n==100?'selected':'')+'>100</option></select><span>Mostrando del '+(p*n+1)+' al '+Math.min(128,p*n+n)+' de 128</span></nav>';
 for(let i=p*n+1;i<=Math.min(128,p*n+n);i++)s+='<div><div><div><a href="#">Anuncio del Ayuntamiento de Ayora sobre la aprobación número '+i+'.</a></div><span><b>Nº registro:</b> <i>2026/'+i+'</i> Fecha publicación: <a href="#">30/12/2026</a></span></div><div><a href="#">Ver HTML</a></div></div>';
 document.getElementById('r').innerHTML=s}</script>"""

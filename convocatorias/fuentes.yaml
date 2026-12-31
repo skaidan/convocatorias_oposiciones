@@ -175,6 +175,7 @@ fuentes:
     nombre: "BOP A Coruña"
     ambito: provincial
     web: "https://bop.dacoruna.gal/bopportal/"
+    # Sin ver su formato: no carga desde el entorno de desarrollo (31/12/2026). Necesita actuación manual
 
   - id: bop-albacete
     nombre: "BOP Albacete"
@@ -230,6 +231,7 @@ fuentes:
     nombre: "BOP Bizkaia"
     ambito: provincial
     web: "https://www.bizkaia.eus/es/bob"
+    # Pide resolver un código de imagen (31/12/2026). Necesita actuación manual
 
   - id: bop-burgos
     nombre: "BOP Burgos"

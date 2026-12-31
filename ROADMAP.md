@@ -33,10 +33,12 @@ Tres boletines más para probar los lectores genéricos de HTML y RSS.
 - [ ] Resto: BOCCE, BOME
 
 ### Fase 3. Boletines provinciales
-- [x] Córdoba, Ávila, Soria, Alicante
+- [x] Córdoba, Ávila, Soria, Alicante, Valencia, Sevilla, Granada, Gipuzkoa
+- [ ] **Bizkaia y A Coruña: necesitan actuación manual**, como Madrid y Galicia. Bizkaia pide resolver un código de imagen y no se va a esquivar; A Coruña no carga desde el entorno de desarrollo. Hace falta el sumario de un día guardado como página web, o encontrar otra vía oficial
+- [ ] Buscar más provincias con la plataforma de Sevilla y Granada: su lector (`opencms`) solo necesita la dirección
 - [ ] León: necesita el lector con navegador, como Alicante; su web tarda mucho en cargar los anuncios
-- [ ] Agrupar los 39 restantes por la plataforma que usan, para que un lector sirva a varios
-- [ ] Empezar por los de más población: Barcelona, Valencia, Sevilla, Alicante, Málaga, Cádiz, Bizkaia, A Coruña
+- [ ] Agrupar los 35 restantes por la plataforma que usan, para que un lector sirva a varios
+- [ ] Empezar por los de más población: Barcelona, Málaga, Cádiz
 - [ ] OCR para los PDF escaneados
 
 ### Fase 4. Unir anuncios del mismo proceso

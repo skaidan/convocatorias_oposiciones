@@ -6,6 +6,7 @@ from datetime import date
 
 from ..modelos import Anuncio
 from ..red import sopa_de
+from .html import fecha_larga
 
 WEB = "https://bop.dival.es/bop/xhtml/portal.xhtml"
 DOCUMENTO = "https://bop.dival.es/bop/downloads?anuncioNumReg={}&lang=es"
@@ -48,7 +49,8 @@ def _recorrer(pagina, dia: date) -> list[str]:
     hasta.press("Tab")
     pagina.keyboard.press("Escape")              # el calendario desplegado tapa el botón
     pagina.get_by_role("button", name=re.compile(r"Buscar\s*$")).dispatch_event("click")
-    larga = re.compile(rf"\b{dia.day} de \w+ de {dia.year}", re.I)
+    # Cabecera de los resultados, sola en su etiqueta: un título también puede citar esa fecha
+    larga = re.compile(rf"^\s*[^\d\s]+ {fecha_larga(dia)}\s*$", re.I)
     try:
         pagina.locator("body").get_by_text(larga).first.wait_for(timeout=15000)
     except Agotado:                              # sin boletín ese día
@@ -82,7 +84,7 @@ def analizar(contenido: str, fuente: str, dia: date) -> list[Anuncio]:
         if not caja or len(set(REGISTRO.findall(texto))) > 1:
             raise ValueError("el BOP de Valencia ha cambiado de formato: anuncio sin título")
         titulo, registro = max(titulos, key=len), REGISTRO.search(texto)[1]
-        if f"{dia:%d/%m/%Y}" not in texto:
+        if not re.search(rf"Fecha publicaci\S+:\s*{dia:%d/%m/%Y}", texto):
             continue
         organismo = re.match(r"Anuncio (?:del|de la|de los|de las|de|d')\s*(.+?) sobre ", titulo)
         enlace = DOCUMENTO.format(registro)
