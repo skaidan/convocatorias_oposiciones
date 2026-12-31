@@ -22,6 +22,12 @@ fuentes:
     nombre: "BOA (Aragón)"
     ambito: autonomico
     web: "https://www.boa.aragon.es/"
+    adaptador: html
+    url: "https://www.boa.aragon.es/cgi-bin/EBOA/BRSCGI?CMD=VERLST&BASE=BOLE&DOCS=1-200&SEC=BUSQUEDA_FECHA&SEPARADOR=&PUBL={d:%Y%m%d}"
+    documento: 'MLKOB=(?P<id>\d+)&type=pdf'
+    titulo_en: encabezado
+    seccion: "Autoridades y Personal"
+    solo_empleo: true
 
   - id: bopa
     nombre: "BOPA (Asturias)"
@@ -61,6 +67,12 @@ fuentes:
     nombre: "DOCM (Castilla-La Mancha)"
     ambito: autonomico
     web: "http://docm.castillalamancha.es/portaldocm/sumario.do"
+    adaptador: html
+    url: "https://docm.jccm.es/docm/cambiarBoletin.do?fecha={d:%Y%m%d}"
+    documento: 'ruta={fecha}/pdf/(?P<id>\d{4}_\d+)\.pdf'
+    fecha_documento: "%Y/%m/%d"
+    titulo_en: parrafo
+    quitar_de_titulo: '\s*\[NID [^\]]*\]'
 
   - id: bocyl
     nombre: "BOCYL (Castilla y León)"
@@ -98,6 +110,12 @@ fuentes:
     nombre: "BOR (La Rioja)"
     ambito: autonomico
     web: "http://www.larioja.org/bor/es"
+    adaptador: html
+    navegador: true
+    url: "https://web.larioja.org/bor-portada?fecha={d:%Y-%m-%d}"
+    documento: 'referencia=\s*\d+-\d+-PDF-(?P<id>\d+)'
+    titulo_en: enlace
+    fecha_en_pagina: true
 
   - id: bocm
     nombre: "BOCM (Madrid)"
@@ -108,6 +126,16 @@ fuentes:
     nombre: "BORM (Murcia)"
     ambito: autonomico
     web: "https://www.borm.es/#/home/"
+    adaptador: html
+    navegador: true
+    url: "https://www.borm.es/#/home/sumario/{d:%d-%m-%Y}"
+    documento: '/anuncio/ano/{fecha}/numero/(?P<id>\d+)/pdf'
+    fecha_documento: "%Y"
+    id_con_anio: true
+    fecha_en_pagina: true
+    organismo_en: suelto
+    sin_boletin: "Lo que usted busca no ha sido encontrado"
+    senal: 'no ha sido encontrado|/anuncio/ano/\d+/numero/\d+/pdf'
 
   - id: bon
     nombre: "BON (Navarra)"
@@ -118,6 +146,11 @@ fuentes:
     nombre: "BOPV (País Vasco)"
     ambito: autonomico
     web: "https://www.euskadi.eus/y22-bopv/es/bopv2/datos/Ultimo.shtml"
+    adaptador: bopv
+    documento: '(?P<id>\d{7})a\.shtml$'
+    titulo_en: enlace
+    seccion: "AUTORIDADES Y PERSONAL"
+    solo_empleo: true
 
   - id: dogv
     nombre: "DOGV (Comunitat Valenciana)"

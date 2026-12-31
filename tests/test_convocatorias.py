@@ -9,7 +9,7 @@ from datetime import date, datetime
 import pytest
 
 from convocatorias import extraccion as ex
-from convocatorias.adaptadores import boe, boja, cido, html, rss
+from convocatorias.adaptadores import boe, boja, bopv, cido, html, rss
 from convocatorias.cli import cargar_fuentes
 from convocatorias.filtro import clasificar, normalizar, parece_empleo, tipo_anuncio
 from convocatorias.historico import Historico
@@ -457,3 +457,81 @@ def test_navegador(web_js):
     assert "/12/29/" in ayer.url
     alicante = {**FUENTES["bop-alicante"], "url": base + "alicante.html"}
     assert html.leer(cliente, alicante, date(2026, 12, 29))[0].titulo == "Bolsa de empleo"
+
+
+def test_boa():
+    h = """<h1>Boletín Oficial de Aragón</h1><a href="BRSCGI?CMD=VEROBJ&MLKOB=1481481180202&type=pdf">Boletín</a>
+    <h2>II. Autoridades y Personal</h2><h3>b) Oposiciones y concursos</h3><h3></h3><h4>DEPARTAMENTO DE SANIDAD</h4>
+    <h5>RESOLUCIÓN de un puesto de Jefatura de Grupo de Informática.</h5><a href="/cgi-bin/EBOA/BRSCGI?CMD=VERDOC&DOCR=9">Ver</a>
+    <a href="BRSCGI?CMD=VEROBJ&MLKOB=1481499360505&type=pdf">PDF</a>
+    <a href="https://docreader.readspeaker.com/?url=x%26MLKOB%3D1481499360505%26type%3Dpdf">Escuchar</a>
+    <a href="BRSCGI?CMD=VEROBJ&MLKOB=1481500370505">Firma</a>
+    <h2>III. Otras Disposiciones</h2><h4>COMARCA</h4><h5>ORDEN</h5><a href="BRSCGI?CMD=VEROBJ&MLKOB=2&type=pdf">PDF</a>""".encode()
+    [a] = html.analizar(h, FUENTES["boa"], DIA, "https://www.boa.aragon.es/cgi-bin/EBOA/BRSCGI?CMD=VERLST")
+    assert (a.id, a.organismo, a.titulo) == ("1481499360505", "DEPARTAMENTO DE SANIDAD", "RESOLUCIÓN de un puesto de Jefatura de Grupo de Informática.")
+    assert a.url == "https://www.boa.aragon.es/cgi-bin/EBOA/BRSCGI?CMD=VEROBJ&MLKOB=1481499360505&type=pdf"
+
+
+def test_docm():
+    h = """<h3>II.- AUTORIDADES Y PERSONAL</h3>OPOSICIONES<h4>Servicio de Salud</h4><p><a href="./descargarArchivo.do?ruta=2026/12/30/pdf/2026_9241.pdf&tipo=rutaDocm">
+    Concurso de Traslados. Resolución de 22/12/2026</a>, de la Secretaría General. [NID 2026/9241]</p><p>44802</p>
+    <a href="./descargarArchivo.do?ruta=2026/12/30/pdf/2026_9241.pdf&tipo=rutaDocm">pdf</a>""".encode()
+    url = "https://docm.jccm.es/docm/cambiarBoletin.do?fecha=20261230"
+    [a] = html.analizar(h, FUENTES["docm"], DIA, url)
+    assert (a.id, a.organismo) == ("2026_9241", "Servicio de Salud")
+    assert a.titulo == "Concurso de Traslados. Resolución de 22/12/2026 , de la Secretaría General."
+    assert html.analizar(h, FUENTES["docm"], date(2026, 12, 29), url) == []
+
+
+def test_bor():
+    h = """<h3>II. AUTORIDADES Y PERSONAL</h3><h5>SERVICIO RIOJANO DE SALUD</h5><ul><li><a href="https://ias1.larioja.org/boletin/Bor_Boletin_visor_Servlet?referencia=
+44116430-1-PDF-581878
+     ">TÉCNICO: se convocan pruebas selectivas</a><a href="https://web.larioja.org/bor-portada/boranuncio?n=
+44089507-4-HTML-581878-X
+ ">html</a></li></ul>"""
+    fecha = "<div>Miércoles 30 de diciembre de 2026</div>"
+    [a] = html.analizar((fecha + h).encode(), FUENTES["bor"], DIA, "https://web.larioja.org/bor-portada")
+    assert (a.id, a.organismo, a.titulo) == ("581878", "SERVICIO RIOJANO DE SALUD", "TÉCNICO: se convocan pruebas selectivas")
+    assert a.url == "https://ias1.larioja.org/boletin/Bor_Boletin_visor_Servlet?referencia=44116430-1-PDF-581878"
+    assert html._listo(FUENTES["bor"], DIA).search(fecha + h) and not html._listo(FUENTES["bor"], DIA).search(h)
+
+
+BORM = """<h1>Boletín Oficial de la Región de Murcia Nº 299, martes 29 de diciembre de 2026</h1><h4>I. Comunidad Autónoma</h4><h5>2. Autoridades y Personal</h5>
+<div>Consejería de Medio Ambiente</div><div>Universidad de Murcia</div><strong>6552</strong><div><p>Resolución uno.</p><p></p>
+<a href="#/home/anuncio/29-12-2026/6552">VER ANUNCIO</a><a href="/services/anuncio/ano/2026/numero/6552/txt?id=1">Descargar TXT</a>
+<a href="/services/anuncio/ano/2026/numero/6552/pdf?id=1">Descargar PDF (2 páginas)</a></div>
+<strong>6553</strong><div><p>Resolución dos.</p><a href="/services/anuncio/ano/2026/numero/6553/pdf?id=2">PDF</a></div>
+<h4>IV. Administración Local</h4><div>La Unión</div><strong>6598</strong><div><p>Bases de una plaza.</p><a href="/services/anuncio/ano/2026/numero/6598/pdf?id=3">PDF</a></div>"""
+
+
+def test_borm():
+    f, martes = FUENTES["borm"], date(2026, 12, 29)
+    r = html.analizar(BORM.encode(), f, martes, "https://www.borm.es/#/home/sumario/29-12-2026")
+    assert [(a.id, a.organismo, a.titulo) for a in r] == [
+        ("2026-6552", "Universidad de Murcia", "Resolución uno."), ("2026-6553", "Universidad de Murcia", "Resolución dos."),
+        ("2026-6598", "La Unión", "Bases de una plaza.")]
+    assert r[0].url == "https://www.borm.es/services/anuncio/ano/2026/numero/6552/pdf?id=1"
+    assert html._listo(f, martes).search(BORM) and html._listo(f, DIA).search("Lo que usted busca no ha sido encontrado")
+    assert not html._listo(f, martes).search(BORM.replace("299, martes 29 de diciembre de 2026", ","))
+
+
+def _bopv(n, fecha, enlace="2605487a.shtml"):
+    return f"""<h2>Sumario n.º {n}, {fecha}</h2><h4>AUTORIDADES Y PERSONAL</h4><h5>Oposiciones y concursos</h5><h5>UPV</h5><h4></h4><h5></h5>
+    <p><a href="{enlace}">ACUERDO {n}</a></p><h4>ANUNCIOS</h4><h5></h5><h5>X</h5><p><a href="2605489a.shtml">Otro</a></p>""".encode()
+
+
+def test_bopv_busca_por_numero():
+    b, f = bopv.BASE, FUENTES["bopv"]
+    c = ClienteFalso({b + "Ultimo.shtml": _bopv(249, "miércoles 30 de diciembre de 2026"),
+                      b + "2026/12/s26_0249.shtml": _bopv(249, "miércoles 30 de diciembre de 2026"),
+                      b + "2026/12/s26_0248.shtml": _bopv(248, "martes 29 de diciembre de 2026"),
+                      b + "2026/12/s26_0246.shtml": _bopv(246, "jueves 24 de diciembre de 2026")})
+    for dia, n in ((DIA, 249), (date(2026, 12, 29), 248)):
+        [a] = bopv.leer(c, f, dia)
+        assert (a.titulo, a.organismo, a.url) == (f"ACUERDO {n}", "UPV", b + "2026/12/2605487a.shtml")
+    assert bopv.leer(c, f, date(2026, 12, 31)) == []
+    assert bopv.leer(c, f, date(2026, 12, 25)) == []
+    c.paginas[b + "Ultimo.shtml"] = _bopv(1, "lunes 4 de enero de 2027")     # el año nuevo reinicia la numeración
+    assert len(bopv.leer(c, f, DIA)) == 1
+    with pytest.raises(ValueError):
+        bopv.leer(c, f, date(2026, 11, 30))

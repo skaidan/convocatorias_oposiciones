@@ -11,10 +11,13 @@ fecha_en_pagina   exige que la página mencione el día pedido ("30 de diciembre
 seccion           solo anuncios cuya ruta de encabezados case con esto
 ignorar_parrafo   párrafos que no son títulos
 titulo_en         "anterior" (párrafo previo, por defecto), "mismo" (el párrafo que contiene el enlace),
-                  "enlace" (el texto del propio enlace) o "enlace_anterior"
-organismo_en      "encabezado" (por defecto) o "parrafo" (el que precede al título)
+                  "parrafo" (ese mismo párrafo, enlace incluido), "enlace" (el texto del propio enlace),
+                  "enlace_anterior" o "encabezado" (el último; el organismo es el de encima)
+quitar_de_titulo  expresión regular de lo que sobra en el título
+organismo_en      "encabezado" (por defecto), "parrafo" (el que precede al título) o "suelto" (texto sin etiqueta propia)
 navegador         la web necesita JavaScript. Con `acciones` para llegar al día (admiten formatos de fecha)
-                  y `senal`, un texto que demuestra que la página cargó
+                  y `senal`, un texto que demuestra que la página cargó. `sin_boletin`: texto con el que la web
+                  avisa de que ese día no hay, para no agotar la espera
 id_con_anio       antepone el año, si la numeración se reinicia cada enero
 """
 from __future__ import annotations
@@ -23,7 +26,7 @@ import re
 from datetime import date
 from urllib.parse import urljoin
 
-from bs4 import BeautifulSoup
+from bs4 import BeautifulSoup, NavigableString
 
 from ..extraccion import MESES
 from ..modelos import Anuncio
@@ -45,7 +48,7 @@ def leer(cliente, fuente: dict, dia: date) -> list[Anuncio]:
             try:
                 if fuente.get("navegador"):
                     acciones = [{k: v.format(d=dia) for k, v in x.items()} for x in fuente.get("acciones", [])]
-                    contenido = cliente.html_con_navegador(url, patron_documento(fuente, dia), acciones, fuente.get("senal", ""))
+                    contenido = cliente.html_con_navegador(url, _listo(fuente, dia), acciones, fuente.get("senal", ""))
                 else:
                     contenido, _ = cliente.bytes(url)
             except NoExiste:
@@ -65,6 +68,16 @@ def patron_documento(fuente: dict, dia: date) -> re.Pattern:
     return re.compile(fuente["documento"].replace("{fecha}", format(dia, fuente.get("fecha_documento", ""))))
 
 
+def _listo(fuente: dict, dia: date) -> re.Pattern:
+    """Cuándo dar por cargada una página con JavaScript: enlaces y, si se va a comprobar, también la fecha."""
+    listo = patron_documento(fuente, dia).pattern
+    if fuente.get("fecha_en_pagina"):
+        listo = rf"(?s)\A(?=.*?{fecha_larga(dia)}).*?{listo}"
+    if fuente.get("sin_boletin"):
+        listo += "|" + fuente["sin_boletin"]
+    return re.compile(listo)
+
+
 def fecha_larga(dia: date) -> str:
     return f"{dia.day} de {MESES[dia.month - 1]} de {dia.year}"
 
@@ -75,6 +88,16 @@ def _texto(nodo) -> str:
 
 def _sin_titulares(nodo) -> str:
     return " ".join(" ".join(t for t in nodo.find_all(string=True) if not t.find_parent(re.compile(r"^h[1-6]$"))).split())
+
+
+def _texto_suelto(titulo, patron: re.Pattern) -> str:
+    """Último texto sin etiqueta propia entre el documento anterior y este título."""
+    for x in titulo.previous_elements:
+        if getattr(x, "name", None) == "a" and patron.search(x.get("href", "")):
+            break
+        if type(x) is NavigableString and re.search(r"[^\W\d_]{3}", x) and not x.find_parent(re.compile(r"^(a|p|h[1-6]|strong|script|style)$")):
+            return " ".join(x.split())
+    return ""
 
 
 def analizar(contenido: bytes, fuente: dict, dia: date, url: str) -> list[Anuncio]:
@@ -88,13 +111,16 @@ def analizar(contenido: bytes, fuente: dict, dia: date, url: str) -> list[Anunci
     ignorar = re.compile(fuente.get("ignorar_parrafo", r"(?!)"))
     titulo_en = fuente.get("titulo_en", "anterior")
     enlace_previo = ""
-    en_parrafo = fuente.get("organismo_en") == "parrafo"
+    organismo_en = fuente.get("organismo_en", "encabezado")
+    sobra = re.compile(fuente.get("quitar_de_titulo", r"(?!)"))
     encabezados: dict[int, str] = {}
     parrafos: list[str] = []                     # desde el último documento
     titulo = organismo = ""
     salida: dict[str, Anuncio] = {}
     for nodo in sopa.find_all(re.compile(r"^(h[1-6]|p|a)$")):
         if nodo.name[0] == "h":
+            if not _texto(nodo):                 # algunas webs dejan encabezados vacíos
+                continue
             nivel = int(nodo.name[1])
             encabezados = {n: t for n, t in encabezados.items() if n < nivel}
             encabezados[nivel] = _texto(nodo)
@@ -103,8 +129,11 @@ def analizar(contenido: bytes, fuente: dict, dia: date, url: str) -> list[Anunci
             if texto and not nodo.find("a") and not ignorar.search(texto):
                 titulo = texto
                 parrafos.append(texto)
+                if organismo_en == "suelto":
+                    organismo = _texto_suelto(nodo, patron) or organismo
         else:
-            m = patron.search(nodo.get("href", ""))
+            href = "".join(nodo.get("href", "").split())
+            m = patron.search(href)
             if not m:
                 suelto = _sin_titulares(nodo)
                 if len(suelto) > 20:
@@ -114,26 +143,32 @@ def analizar(contenido: bytes, fuente: dict, dia: date, url: str) -> list[Anunci
                 suyo = _texto(nodo)
             elif titulo_en == "enlace_anterior":
                 suyo = enlace_previo
-            elif titulo_en == "mismo":
+            elif titulo_en == "encabezado":
+                suyo = encabezados[max(encabezados)] if encabezados else ""
+            elif titulo_en in ("mismo", "parrafo"):
                 contenedor = nodo.find_parent("p")
                 if contenedor is None:
                     continue
-                suyo = " ".join(" ".join(t for t in contenedor.find_all(string=True) if not t.find_parent("a")).split())
+                suyo = _texto(contenedor) if titulo_en == "parrafo" else " ".join(" ".join(t for t in contenedor.find_all(string=True) if not t.find_parent("a")).split())
                 if parrafos:
                     organismo = parrafos[-1]
             else:
                 suyo = titulo
-                if len(parrafos) > 1:
+                if len(parrafos) > 1 and organismo_en == "parrafo":
                     organismo = parrafos[-2]
             parrafos = []
-            ruta = " / ".join(encabezados[n] for n in sorted(encabezados))
+            niveles = sorted(encabezados)
+            if titulo_en == "encabezado":
+                niveles = niveles[:-1]
+            ruta = " / ".join(encabezados[n] for n in niveles)
+            suyo = sobra.sub("", suyo).strip()
             ident = f"{dia.year}-{m['id']}" if fuente.get("id_con_anio") else m["id"]
             if not suyo or not seccion_ok.search(ruta) or ident in salida:
                 continue
-            enlace = urljoin(url, nodo["href"])
+            enlace = urljoin(url, href)
             salida[ident] = Anuncio(
                 fuente=fuente["id"], id=ident, titulo=suyo, fecha=dia, url=enlace, url_texto=enlace,
-                organismo=organismo if en_parrafo else encabezados[max(encabezados)] if encabezados else "",
+                organismo=organismo if organismo_en != "encabezado" else encabezados[niveles[-1]] if niveles else "",
                 seccion=ruta,
             )
     return list(salida.values())
