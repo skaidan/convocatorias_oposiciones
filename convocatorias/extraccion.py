@@ -90,6 +90,27 @@ def requisitos(texto: str) -> list[str]:
     return salida[:3]
 
 
+LENGUAS = {"catalán": r"catalan?\b|llengua catalana|lengua catalana", "valenciano": r"valencian?[oa]?\b", "gallego": r"gallego|lingua galega|galego",
+           "euskera": r"euskera|euskara|hizkuntza eskakizun\w*|perfil linguistico"}
+
+
+def lenguas(texto: str) -> list[str]:
+    """Lenguas cooficiales que se piden. No cuenta si en esa frase solo se valoran como mérito."""
+    n, salida = re.sub(r"[ \t]*\n(?=[a-zñ(])", lambda m: " " * len(m[0]), normalizar(texto)), []
+    if corte := CORTE_TEMARIO.search(normalizar(texto)):
+        n = n[:corte.start()]
+    for nombre, patron in LENGUAS.items():
+        for m in re.finditer(patron, n):
+            antes, despues = re.split(r"[.;\n]", n[max(0, m.start() - 160):m.start()])[-1], re.split(r"[.;\n]", n[m.end():m.end() + 80])[0]
+            frase = antes + m[0] + despues
+            if re.search(r"merit|valora|barem|puntua|puntos", frase):
+                continue
+            if re.search(r"\bnivel|conocimiento|coneixement|acredit|certificad|certificat|dominio|domini\b|competencia ling|perfil ling|eskakizun|preceptiv", frase):
+                salida.append(nombre)
+                break
+    return salida
+
+
 def pascua(anio: int) -> date:
     a, b, c = anio % 19, anio // 100, anio % 100
     d, e = divmod(b, 4)

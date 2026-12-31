@@ -4,6 +4,7 @@ import json
 from datetime import datetime
 from pathlib import Path
 
+from . import perfil as pf
 from .modelos import Convocatoria
 from .rastreo import Resultado
 
@@ -21,7 +22,7 @@ def _limpio(t: str) -> str:
     return " ".join(t.split()).replace("|", "\\|").replace("<", "&lt;").replace("[", "\\[").replace("]", "\\]")
 
 
-def _ficha(c: Convocatoria, nombres: dict[str, str]) -> str:
+def _ficha(c: Convocatoria, nombres: dict[str, str], pegas: list[str]) -> str:
     lineas = [f"### [{_limpio(c.titulo)}]({c.url})", ""]
 
     def dato(nombre, valor):
@@ -31,6 +32,7 @@ def _ficha(c: Convocatoria, nombres: dict[str, str]) -> str:
     dato("Publicado", f"{nombres[c.fuente]}, {c.fecha_publicacion}")
     dato("Organismo", _limpio(c.organismo))
     dato("Tipo", c.tipo)
+    dato("Para tu perfil", _limpio("; ".join(pegas)))
     if "abierta y permanente" in c.titulo.lower():
         dato("Ojo", "es una convocatoria abierta y permanente; mira en sus bases si puedes apuntarte ya")
     dato("Plazas", "; ".join(f"{p.numero} × {_limpio(p.descripcion)}" for p in c.plazas) or f"no detectadas (coincide con «{_limpio(c.motivo)}»)")
@@ -49,7 +51,8 @@ def _ficha(c: Convocatoria, nombres: dict[str, str]) -> str:
     return "\n".join(lineas) + "\n"
 
 
-def componer(resultados: list[Resultado], pendientes: list[dict], ahora: datetime) -> str:
+def componer(resultados: list[Resultado], pendientes: list[dict], ahora: datetime, perfil: dict | None = None) -> str:
+    perfil = pf.cargar() if perfil is None else perfil
     nuevas = [c for r in resultados for c in r.nuevas]
     nombres = {r.fuente["id"]: r.fuente["nombre"] for r in resultados}
     con_error = sum(bool(r.errores) for r in resultados)
@@ -57,12 +60,18 @@ def componer(resultados: list[Resultado], pendientes: list[dict], ahora: datetim
     s = [f"# Plazas de informática: novedades del {ahora:%d/%m/%Y %H:%M}", "",
          f"**{len(nuevas)} anuncios nuevos.** Boletines consultados: {len(resultados)} de {total}"
          + (f" ({con_error} con errores)." if con_error else "."), ""]
+    pegas = {c.clave: pf.pegas(c, perfil, ahora.date()) for c in nuevas}
+    encajan = [c for c in nuevas if SECCIONES[0][1](c) and not pegas[c.clave]]
+    if perfil and encajan:
+        s += [f"**Podrían encajar contigo ({len(encajan)}); comprueba titulación, idioma y plazo en las bases:**", ""]
+        s += [f"- [{_limpio(c.titulo)}]({c.url}), {c.grupo or 'grupo no detectado'}"
+              + (f", hasta el {c.fin_plazo_estimado}" if c.fin_plazo_estimado else "") + ("" if c.texto_leido else ", solo se ha leído el título") for c in encajan] + [""]
     resto = nuevas
     for titulo, cond in SECCIONES:
-        grupo = [c for c in resto if cond(c)]
+        grupo = sorted((c for c in resto if cond(c)), key=lambda c: (len(pegas[c.clave]), not c.grupo))
         resto = [c for c in resto if not cond(c)]
         if grupo:
-            s += [f"## {titulo} ({len(grupo)})", ""] + [_ficha(c, nombres) for c in grupo]
+            s += [f"## {titulo} ({len(grupo)})", ""] + [_ficha(c, nombres, pegas[c.clave]) for c in grupo]
     s += ["## Cobertura de esta ejecución", "", "| Fuente | Días | Anuncios | Estado |", "|---|---|---|---|"]
     for r in resultados:
         estado = "; ".join(_limpio(x) for x in r.errores + r.avisos) or "correcto"

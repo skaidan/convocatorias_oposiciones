@@ -728,3 +728,30 @@ def test_catalan_informatiques():
 def test_titulos_en_ingles():
     assert clasificar("1 plaça de Software Developer (Python/Django) - Genomic Laboratory Information Management System")[0] == "alta"
     assert clasificar("1 plaça de Technologist at the Signal and Information Processing for Sensing Systems Research Group") is None
+
+
+def test_lenguas():
+    from convocatorias.extraccion import lenguas
+    assert lenguas("Nivell C1 de català / Permís de conduir B") == ["catalán"]
+    assert lenguas("Acreditar el conocimiento del\nvalenciano, nivel C1.") == ["valenciano"]
+    assert lenguas("Conocimiento de valenciano: se valorará como mérito hasta 2 puntos.") == []
+    assert lenguas("El anuncio se publica en catalán y castellano. Requisito: nivel B2 de inglés.") == []
+    assert lenguas("Perfil lingüístico 3, con fecha de preceptividad vencida.") == ["euskera"]
+
+
+def test_perfil(tmp_path):
+    from convocatorias.perfil import pegas
+    from convocatorias.rastreo import Resultado
+    def conv(n, texto, **k):
+        c = analizar(Anuncio(fuente="cido", id=str(n), titulo=f"Plaza {n} de Técnico Informático", fecha=DIA, url=f"u{n}", datos=k), texto)
+        return c
+    perfil, hoy = {"grupos": ["A1", "A2", "C1"], "lenguas": []}, date(2026, 12, 31)
+    a = conv(1, "", grupo="C2")
+    b = conv(2, "", grupo="A2", requisitos=["Nivell C1 de català"])
+    c = conv(3, "", grupo="A1", fin_plazo_estimado="2027-01-20")
+    assert pegas(a, perfil, hoy) == ["es del grupo C2"] and "catalán" in pegas(b, perfil, hoy)[0] and pegas(c, perfil, hoy) == []
+    assert pegas(b, {**perfil, "lenguas": ["catalán"]}, hoy) == [] and pegas(a, {}, hoy) == []
+    r = Resultado(FUENTES["cido"], [DIA]); r.nuevas = [a, b, c]
+    md = componer([r], [], datetime(2026, 12, 31, 9), perfil)
+    assert "Podrían encajar contigo (1)" in md and md.index("### [Plaza 3") < md.index("### [Plaza 1")
+    assert "Podrían" not in componer([r], [], datetime(2026, 12, 31, 9), {})

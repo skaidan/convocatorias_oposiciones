@@ -3,6 +3,9 @@
 Busca cada día plazas públicas de informática en los boletines oficiales de España y
 genera un informe solo con lo que no había salido antes.
 
+**Tu perfil** está en `convocatorias/perfil.yaml`: grupos a los que puedes optar y lenguas cooficiales que puedes acreditar. El informe pone arriba lo
+que encaja y avisa de lo que no, sin ocultar nada. Es orientativo: manda lo que digan las bases.
+
 **Cobertura actual: 19 de 63 boletines**: BOE, Andalucía, Aragón, Canarias, Castilla y León, Comunitat Valenciana, Extremadura, Murcia,
 País Vasco, Alicante, Ávila, Castellón, Córdoba, Gipuzkoa, Granada, Huelva, Sevilla, Soria y Valencia. Además, el CIDO, que
 recopila procesos selectivos de toda Cataluña: no responde a GitHub Actions, así que solo se consulta al lanzarlo desde tu ordenador. Falta

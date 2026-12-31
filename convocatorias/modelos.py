@@ -50,6 +50,7 @@ class Convocatoria:
     turnos: list[str] = field(default_factory=list)
     sistema: str = ""
     requisitos: list[str] = field(default_factory=list)
+    lenguas: list[str] = field(default_factory=list)     # cooficiales que se piden
     plazo: str = ""
     fin_plazo_estimado: str = ""
     bases_en: str = ""
