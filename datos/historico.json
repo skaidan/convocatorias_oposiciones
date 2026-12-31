@@ -9,7 +9,11 @@
   "bop-alicante": "2026-12-31",
   "bop-avila": "2026-12-31",
   "bop-cordoba": "2026-12-31",
+  "bop-gipuzkoa": "2026-12-31",
+  "bop-granada": "2026-12-31",
+  "bop-sevilla": "2026-12-31",
   "bop-soria": "2026-12-31",
+  "bop-valencia": "2026-12-30",
   "bopv": "2026-12-31",
   "bor": "2026-12-31",
   "borm": "2026-12-31",
@@ -89,6 +93,16 @@
    "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-27573",
    "visto": "2026-12-31"
   },
+  "boe:BOE-A-2026-27636": {
+   "titulo": "Resolución de 22 de diciembre de 2026, de la Subsecretaría, por la que se convoca proceso selectivo para el acceso, por el sistema general de acceso libre y por promoción interna, a la Escala Superior de Técnicos de Tráfico.",
+   "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-27636",
+   "visto": "2026-12-31"
+  },
+  "boe:BOE-A-2026-27645": {
+   "titulo": "Resolución de 23 de diciembre de 2026, del Ayuntamiento de Cabra (Córdoba), referente a la convocatoria para proveer una plaza.",
+   "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-27645",
+   "visto": "2026-12-31"
+  },
   "boja:2026/250/21": {
    "titulo": "Decreto 558/2026, de 23 de diciembre, por el que se aprueba la Oferta de Empleo Público de la Administración General de la Junta de Andalucía para el año 2026.",
    "url": "https://www.juntadeandalucia.es/boja/2026/250/21",
@@ -112,6 +126,21 @@
   "bop-cordoba:BOP-A-2026-4626": {
    "titulo": "Aprobación definitiva del Presupuesto General para el ejercicio 2027",
    "url": "https://bop.dipucordoba.es/visor-pdf/30-12-2026/BOP-A-2026-4626.pdf",
+   "visto": "2026-12-31"
+  },
+  "bop-gipuzkoa:2608494": {
+   "titulo": "Aprobación de la oferta de empleo público de 2026.",
+   "url": "https://egoitza.gipuzkoa.eus/gao-bog/castell/bog/2026/12/30/c2608494.htm",
+   "visto": "2026-12-31"
+  },
+  "bop-granada:BOP-GRA-2026-250005": {
+   "titulo": "OFERTA DE EMPLEO PÚBLICO 2026 DE LA DIPUTACIÓN PROVINCIAL DE GRANADA",
+   "url": "https://bop.dipgra.es/publica/buscador-anuncios/anuncio/OFERTA-DE-EMPLEO-PUBLICO-2026-DE-LA-DIPUTACION-PROVINCIAL-DE-GRANADA/",
+   "visto": "2026-12-31"
+  },
+  "bop-sevilla:BOP-SE-2026-250024": {
+   "titulo": "Oferta de empleo público 2026",
+   "url": "https://bopsevilla.dipusevilla.es/publica/buscador-anuncios/anuncio/Oferta-de-empleo-publico-2026-00069/",
    "visto": "2026-12-31"
   },
   "docm:2026_9266": {
