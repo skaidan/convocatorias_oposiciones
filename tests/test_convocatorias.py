@@ -857,3 +857,12 @@ def test_releer_un_periodo(tmp_path):
     r = rastrear(ClienteFalso(paginas(INFORMATICO)), FUENTES["boe"], h, DIA, date(2026, 12, 21))
     assert (r.dias[0], r.dias[-1], len(r.dias)) == (date(2026, 12, 21), DIA, 10) and len(r.nuevas) == 1
     assert h.leido_hasta["boe"] == "2026-12-31"       # releer atrás no retrocede la marca
+
+
+def test_equivalencia_no_es_valenciano():
+    from convocatorias.extraccion import lenguas
+    assert lenguas("Deberán acreditar la credencial de homologación o el certificado de equivalencia.") == []
+    assert lenguas("Certificado expedido por la Universitat de València que acredite el nivel.") == []
+    assert lenguas("Deberá acreditarse el título ante la Comunidad Valenciana.") == []
+    assert lenguas("Certificado de nivel C1 de valenciano.") == ["valenciano"]
+    assert lenguas("Acreditar el nivell C1 de valencià.") == ["valenciano"]

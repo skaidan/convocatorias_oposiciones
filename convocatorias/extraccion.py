@@ -90,7 +90,9 @@ def requisitos(texto: str) -> list[str]:
     return salida[:3]
 
 
-LENGUAS = {"catalán": r"catalan?\b|llengua catalana|lengua catalana", "valenciano": r"valencian?[oa]?\b", "gallego": r"gallego|lingua galega|galego",
+LENGUAS = {"catalán": r"\bcatalan?\b|llengua catalana|lengua catalana", "valenciano": r"(?<!comunidad )(?<!comunitat )(?<!generalitat )\bvalencian[oa]\b"
+            # «valencià» sin tilde es igual que la ciudad: solo cuenta junto a una palabra de idioma
+            r"|\b(?:coneixements?|nivell?|llengua|domini)(?: \w+){0,4} valencia\b", "gallego": r"gallego|lingua galega|galego",
            "euskera": r"euskera|euskara|hizkuntza eskakizun\w*|perfil linguistico"}
 
 
