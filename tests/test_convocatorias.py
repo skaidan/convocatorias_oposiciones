@@ -14,6 +14,7 @@ from convocatorias.cli import cargar_fuentes
 from convocatorias.filtro import clasificar, normalizar, parece_empleo, tipo_anuncio
 from convocatorias.historico import Historico
 from convocatorias.informe import componer
+from convocatorias.lugar import distancia, provincias
 from convocatorias.modelos import Anuncio
 from convocatorias.rastreo import analizar, rastrear
 from convocatorias.red import Cliente, NoExiste, a_texto
@@ -196,7 +197,7 @@ def test_documento_ilegible_se_reintenta(tmp_path):
 
 def test_catalogo():
     f = list(FUENTES.values())
-    assert len(f) == 68          # 63 boletines, un recopilador , tres webs municipales y una fundación
+    assert len(f) == 70          # 63 boletines, dos recopiladores, tres webs municipales, una fundación y el SAS
     assert [sum(x["ambito"] == a for x in f) for a in ("estatal", "autonomico", "provincial")] == [1, 19, 43]
 
 
@@ -783,7 +784,7 @@ def test_distancia():
     from convocatorias.cli import cargar_fuentes
     from convocatorias.lugar import provincias
     for f in cargar_fuentes():
-        assert f["id"] in ("boe", "cido") or provincias(Convocatoria("k", f["id"], "", "", "", "", "", "", "")), f["id"]
+        assert f["id"] in ("boe", "cido", "empleo-abierto") or provincias(Convocatoria("k", f["id"], "", "", "", "", "", "", "")), f["id"]
 
 
 def test_cadiz():
@@ -885,3 +886,68 @@ def test_ofertas_abiertas_de_fibao():
     [a] = tablon.analizar(h, f, DIA, f["url"])
     assert (a.id, a.titulo, a.texto) == ("1521", "106/2026.- Investigador/a en formación", "")
     assert a.url_texto == "https://www.fibao.es/ofertas/ficha/1521/" and a.organismo == "FIBAO / ibs.GRANADA"
+
+
+def test_puestos_temporales_del_sas(tmp_path):
+    """Estructura vista en la web el 1/1/2027; los títulos están abreviados."""
+    f, hoy = FUENTES["sas"], date(2027, 1, 1)
+    base = "https://www.sspa.juntadeandalucia.es/servicioandaluzdesalud/ooe_file/"
+    def puesto(fecha, cod, titulo, n, *listas):
+        enlaces = "".join(f'<div><a href="/servicioandaluzdesalud/ooe_file/{n}/{i}/9">{t} (339.41KB)</a></div>' for i, t in enumerate((titulo, *listas)))
+        return f"<div><span>{fecha}</span><p><b>Cod.</b> {cod}</p>{enlaces}</div>"
+    web = ("<p>El campo es obligatorio</p>"
+           + puesto("28/12/2026", 11892, "Convocatoria de un puesto de Técnico Medio Función Administrativa opción Informática para el AGS Norte de Almería", 1)
+           + puesto("28/12/2026", 11893, "Técnico Función Administrativa opción Administración General", 2)
+           + puesto("10/12/2026", 11878, "4 puestos de Técnico Medio Función Administrativa opción Informática, Hospital Universitario Reina Sofía", 3, "Listado Provisional de Admitidos y Excluidos")
+           + puesto("09/12/2026", 11870, "Nombramiento de Técnico Función Administrativa, Sistemas y Tecnología de la Información", 4, "Corrección de errores"))
+    bases = ("<p>6.7 El plazo de presentación de solicitudes será de diez días hábiles contados desde el día siguiente a la publicación de la presente Resolución.</p>").encode()
+    c = ClienteFalso({f["url"]: web.encode(), base + "1/0/9": bases, base + "3/0/9": bases, base + "4/0/9": bases})
+    h = Historico(tmp_path / "h.json")
+    r = rastrear(c, f, h, hoy)
+    a, b, d = r.nuevas                           # el de Administración General no es de informática y no se abre
+    assert (r.anuncios, r.errores, r.dias) == (4, [], [hoy])
+    assert (a.clave, a.tipo, a.fecha_publicacion, a.fin_plazo_estimado) == ("sas:11892", "convocatoria", "2026-12-28", "2027-01-13")
+    assert a.url == base + "1/0/9" and "KB" not in a.titulo and provincias(a) == ["Almería"]
+    assert b.tipo == "tramite" and "Cerrado" in b.plazo and not b.fin_plazo_estimado and provincias(b) == ["Córdoba"]
+    assert d.tipo == "convocatoria" and len(provincias(d)) == 8
+    assert rastrear(c, f, h, hoy).nuevas == []
+    assert rastrear(ClienteFalso({f["url"]: b"<p>Mantenimiento</p>"}), f, h, hoy).errores
+
+
+def test_empleo_publico_abierto(tmp_path):
+    f, hoy = FUENTES["empleo-abierto"], date(2027, 1, 1)
+    def oferta(id_, titulo, **mas):              # campos del registro real tragsa:56167
+        return {"id": id_, "organismo": id_.split(":")[0], "titulo": titulo, "empresa": None, "estado": "abierta", "ubicacion": None, "localidad": None, "provincia": None,
+                "pais": "ES", "plazas": None, "tipo_contrato": None, "plazo_fin": None, "plazo_hora": None, "publicada": None, "detectada": "2026-12-30T08:00:00+00:00",
+                "areas": [], "teletrabajo": False, "teletrabajo_estado": "no_consta", "teletrabajo_detalle": None, "url": "https://ejemplo.es/" + id_, "url_portal": None} | mas
+    ofertas = [
+        oferta("tragsa:1", "Analista ENS y GRC (Sevilla)", empresa="Tragsatec", localidad="Sevilla", provincia="41", plazas=2, tipo_contrato="temporal", plazo_fin="2027-01-07",
+               plazo_hora="23:59", publicada="2026-12-18", areas=["tic"], teletrabajo="Hasta el 50%", teletrabajo_estado="menciona", teletrabajo_detalle="hasta el 50 %"),
+        oferta("fisevi:2", "Grado en Ingeniería Informática y máster en ciencia de datos", areas=["investigacion"], provincia="41"),
+        oferta("tragsa:3", "Técnico/a de obras", areas=["obras"]),
+        oferta("tragsa:4", "Programador/a", areas=["tic"], estado="cerrada"),
+        oferta("tragsa:5", "Programador/a", areas=["tic"], plazo_fin="2026-12-31"),
+        oferta("fibao:6", "Programador/a", areas=["tic"]),
+        oferta("aecid:7", "Programador/a", areas=["tic"], pais="FR"),
+        oferta("tragsa:8", "Programador/a", areas=["tic"], url="javascript:alert(1)")]
+    def web(version=1, lista=ofertas):
+        return ClienteFalso({f["url"]: json.dumps({"version": version, "ofertas": lista}).encode(),
+                             f["listas"]: json.dumps({"version": 1, "organismos": [{"id": "fisevi", "nombre": "FISEVI"}]}).encode()})
+    h = Historico(tmp_path / "h.json")
+    r = rastrear(web(), f, h, hoy)
+    a, b = r.nuevas
+    assert (r.anuncios, r.errores) == (3, [])
+    assert (a.organismo, a.confianza, a.tipo, a.fin_plazo_estimado, a.teletrabajo) == ("Tragsatec", "alta", "convocatoria", "2027-01-07", True)
+    assert a.titulo == "Analista ENS y GRC (Sevilla)" and a.plazas[0].numero == 2 and "23:59" in a.plazo and "Contrato: temporal" in a.requisitos
+    assert (b.organismo, b.fecha_publicacion, b.fin_plazo_estimado, b.teletrabajo) == ("FISEVI", "2026-12-30", "", False)
+    assert b.titulo.endswith("(Sevilla)") and distancia(a, "Sevilla")[0] == 0 and distancia(b, "Madrid")[0] > 300
+    assert "alertapublica.es" in componer([r], [], datetime(2027, 1, 1), {})
+    assert rastrear(web(), f, h, hoy).nuevas == []
+    assert rastrear(web(version=2), f, h, hoy).errores and rastrear(web(lista=[]), f, h, hoy).errores
+
+
+def test_codigos_de_provincia():
+    from convocatorias.adaptadores.empleo_abierto import INE
+    from convocatorias.lugar import PROVINCIAS
+    assert set(INE.values()) == set(PROVINCIAS) and len(INE) == 52
+    assert (INE["18"], INE["28"], INE["41"], INE["50"], INE["52"]) == ("Granada", "Madrid", "Sevilla", "Zaragoza", "Melilla")

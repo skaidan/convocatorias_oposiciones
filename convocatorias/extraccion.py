@@ -175,6 +175,8 @@ def plazo(texto: str, publicado: date, fuente: str) -> tuple[str, str]:
         resto = n[d.end():fin]
         en_boe = "boletin oficial del estado" in resto or re.search(r"\bboe\b", resto)
         empieza_aqui = en_boe if fuente == "boe" else not en_boe and "publicacion" in resto and re.search(r"boletin|bocyl|\bdoe\b|boib|\bboc\b|\bbop\b", resto)
+        if fuente == "sas":                       # cuenta desde que sale en su web, sin boletín
+            empieza_aqui = "publicacion" in resto
         limite = fin_de_plazo(publicado, numero(d[1]), unidad).isoformat() if empieza_aqui else ""
         return plano[i:fin], limite
     return "", ""

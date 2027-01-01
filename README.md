@@ -18,6 +18,14 @@ python lanzar.py --sincronizar --fuente cido
 
 También mira las webs de empleo de tres ayuntamientos: Málaga, Almería y Granada (esta, solo desde tu ordenador: rechaza a GitHub). Ahí salen bolsas que pueden no llegar a los boletines que se leen.
 
+Fuera de los boletines lee también:
+
+- Los **puestos temporales del Servicio Andaluz de Salud**, que solo salen en su web y dan 5 o 10 días hábiles.
+- Los contratos de FIBAO (investigación sanitaria).
+- **Empresas, fundaciones y centros de investigación públicos** (Tragsa, Ineco, Navantia, FISEVI...), con los datos abiertos de
+  [Empleo Público Abierto](https://alertapublica.es/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.es)). Es un recopilador no oficial y no trae
+  los requisitos: la ficha enlaza la oferta oficial, que es donde hay que inscribirse.
+
 **El programa respeta el `robots.txt` de cada web**, el fichero donde se pide qué no deben leer los programas:
 
 - Sí usa las API de datos abiertos que el BOE y la Junta de Castilla y León ofrecen para reutilizar sus boletines.

@@ -502,3 +502,24 @@ fuentes:
     vacio: "Cerrada ("
     solo_empleo: true
     por_titulacion: true                         # «Técnico/a Investigación PIN-0004»: la profesión solo está en la titulación
+
+  # Puestos temporales: plazos de 5 o 10 días hábiles desde que salen en la web, sin pasar por el BOJA
+  - id: sas
+    nombre: "Servicio Andaluz de Salud, puestos temporales (web)"
+    organismo: "Servicio Andaluz de Salud"
+    ambito: sanidad
+    web: "https://www.sspa.juntadeandalucia.es/servicioandaluzdesalud/profesionales/ofertas-de-empleo/provision-temporal-de-puestos-base-cargos-intermedios-y-puestos-directivos/ooe?ooe_type=ooe_puesto_base"
+    adaptador: sas
+    url: "https://www.sspa.juntadeandalucia.es/servicioandaluzdesalud/profesionales/ofertas-de-empleo/provision-temporal-de-puestos-base-cargos-intermedios-y-puestos-directivos/ooe?ooe_type=ooe_puesto_base"
+    solo_empleo: true
+
+  # Recopilador no oficial con datos abiertos CC BY 4.0 (https://alertapublica.es/datos/): hay que citarlo y enlazarlo
+  - id: empleo-abierto
+    nombre: "[Empleo Público Abierto](https://alertapublica.es/) (empresas y fundaciones públicas, CC BY 4.0)"
+    ambito: recopilador
+    web: "https://alertapublica.es/"
+    adaptador: empleo_abierto
+    url: "https://alertapublica.es/api/ofertas.json"
+    listas: "https://alertapublica.es/api/listas.json"
+    excluir: [fibao]                             # ya se lee en su web, con los requisitos
+    solo_empleo: true

@@ -62,7 +62,9 @@ Tres boletines más para probar los lectores genéricos de HTML y RSS.
 - [ ] Diputación de Granada: portal `dipgra.convoca.online`; el 31/12/2026 se quedaba cargando sin mostrar la lista
 - [ ] Diputaciones de Málaga (verificación antibots), Jaén y Almería (no responden desde fuera): sin vía por ahora
 - [ ] Un lector por plataforma, empezando por las más usadas y los municipios más grandes
-- [ ] Webs de empleo de diputaciones, universidades y empresas públicas
+- [x] Puestos temporales del Servicio Andaluz de Salud (lector `sas`). Falta verlo funcionar en GitHub Actions
+- [x] Empresas y fundaciones públicas, con los datos abiertos de Empleo Público Abierto (lector `empleo_abierto`). Falta verlo funcionar en GitHub Actions
+- [ ] Webs de empleo de diputaciones y universidades
 
 ### Fase 6. Calidad
 - [ ] Medir aciertos: revisar a mano una semana completa y contar plazas perdidas y falsos avisos

@@ -26,6 +26,7 @@ ALIAS = {"oviedo": "Asturias", "gijon": "Asturias", "santander": "Cantabria", "p
 NOMBRES = {normalizar(p): p for p in PROVINCIAS} | ALIAS
 _NOMBRE = re.compile(r"\b(?:" + "|".join(sorted(map(re.escape, NOMBRES), key=len, reverse=True)) + r")\b")
 FUENTES = {"web-granada": ["Granada"], "fibao": ["Granada"], "web-malaga": ["Málaga"], "web-almeria": ["Almería"],
+           "sas": ["Almería", "Cádiz", "Córdoba", "Granada", "Huelva", "Jaén", "Málaga", "Sevilla"],
            "bopa": ["Asturias"], "boib": ["Illes Balears"], "boc-cantabria": ["Cantabria"], "bocm": ["Madrid"], "borm": ["Murcia"], "bon": ["Navarra"], "bor": ["La Rioja"],
            "bocce": ["Ceuta"], "bome": ["Melilla"], "bop-coruna": ["A Coruña"], "bop-alava": ["Álava"], "bop-tenerife": ["Santa Cruz de Tenerife"],
            "bop-laspalmas": ["Las Palmas"], "bop-ciudadreal": ["Ciudad Real"],

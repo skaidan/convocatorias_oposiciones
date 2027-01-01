@@ -14,6 +14,9 @@ from .modelos import Anuncio, Convocatoria
 from .red import Vetado, sopa_de
 
 
+LISTADOS = ("tablon", "sas", "empleo_abierto")
+
+
 @dataclass
 class Resultado:
     fuente: dict
@@ -40,7 +43,7 @@ def analizar(anuncio: Anuncio, texto: str, leido: bool = True, por_titulacion: b
         veredicto = ("alta", veredicto[1])
     propio = ex.parrafos_del_puesto(texto) or completo
     frase, fin = ex.plazo(texto, anuncio.fecha, anuncio.fuente)
-    tipo = tipo_anuncio(anuncio.titulo)
+    tipo = anuncio.datos.get("tipo") or tipo_anuncio(anuncio.titulo)
     conv = Convocatoria(
         clave=anuncio.clave, fuente=anuncio.fuente, titulo=anuncio.titulo, organismo=anuncio.organismo,
         fecha_publicacion=anuncio.fecha.isoformat(), url=anuncio.url, tipo=tipo,
@@ -74,7 +77,7 @@ def rastrear(cliente, fuente: dict, historico: Historico, hoy: date, desde: date
     dias = [desde + timedelta(i) for i in range((hoy - desde).days + 1)] if desde else historico.dias_a_leer(fuente["id"], hoy)
     r = Resultado(fuente, dias)
     leer = ADAPTADORES[fuente["adaptador"]]
-    if fuente["adaptador"] == "tablon":          # no va por días: es la lista de lo que hay ahora
+    if fuente["adaptador"] in LISTADOS:          # no va por días: es la lista de lo que hay ahora
         r.dias = [hoy]
     primera_vez = fuente["id"] not in historico.leido_hasta
     completo_hasta, seguido = None, True
