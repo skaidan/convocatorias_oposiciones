@@ -495,8 +495,10 @@ fuentes:
     organismo: "FIBAO / ibs.GRANADA"
     ambito: fundacion
     web: "https://www.fibao.es/ofertas/todas/"
-    adaptador: rss
-    url: "https://www.fibao.es/ofertas/feed/"
+    adaptador: tablon                            # su RSS no trae fechas
+    url: "https://www.fibao.es/ofertas/todas/?estado=Abierta"
+    enlace: '/ofertas/ficha/(?P<id>\d+)/'
+    solo_abiertas: true
+    vacio: "Cerrada ("
     solo_empleo: true
     por_titulacion: true                         # «Técnico/a Investigación PIN-0004»: la profesión solo está en la titulación
-    diario: false

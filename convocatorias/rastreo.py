@@ -88,7 +88,7 @@ def rastrear(cliente, fuente: dict, historico: Historico, hoy: date, desde: date
             seguido = False
             continue
         r.anuncios += len(anuncios)
-        if fuente["adaptador"] == "tablon" and primera_vez:
+        if fuente["adaptador"] == "tablon" and primera_vez and not fuente.get("solo_abiertas"):
             for a in anuncios:                   # puede llevar meses ahí: no se presenta como plaza recién convocada
                 if not a.datos["plazo"]:
                     a.datos |= {"tipo": "tramite", "plazo": "sin confirmar: ya estaba en la web la primera vez que se leyó. Mira la ficha"}

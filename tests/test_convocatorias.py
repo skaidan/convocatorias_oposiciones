@@ -875,3 +875,13 @@ def test_contrato_cuya_profesion_solo_esta_en_la_titulacion():
     c = analizar(a, t, por_titulacion=True)
     assert c.confianza == "alta" and c.fin_plazo_estimado == "2026-12-27"
     assert analizar(a, "Titulación requerida: Grado en Enfermería con bioinformática.", por_titulacion=True) is None
+
+
+def test_ofertas_abiertas_de_fibao():
+    from convocatorias.adaptadores import tablon
+    f = FUENTES["fibao"]
+    h = b"""<ul><li><a href="./?estado=Cerrada">Cerrada (1462)</a></li></ul><article><a href="/ofertas/ficha/1521/"><ul><li>Fecha: 17 de Diciembre de 2026</li></ul>
+    <h3>106/2026.- Investigador/a en formaci&oacute;n</h3></a></article>"""
+    [a] = tablon.analizar(h, f, DIA, f["url"])
+    assert (a.id, a.titulo, a.texto) == ("1521", "106/2026.- Investigador/a en formación", "")
+    assert a.url_texto == "https://www.fibao.es/ofertas/ficha/1521/" and a.organismo == "FIBAO / ibs.GRANADA"
