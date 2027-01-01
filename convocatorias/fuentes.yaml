@@ -489,3 +489,14 @@ fuentes:
     paginas: ["?page=1", "?page=2"]
     enlace: '/economia/empleos/(?P<id>[^/?#]+)$'
     solo_empleo: true
+
+  - id: fibao
+    nombre: "FIBAO (investigación sanitaria)"
+    organismo: "FIBAO / ibs.GRANADA"
+    ambito: fundacion
+    web: "https://www.fibao.es/ofertas/todas/"
+    adaptador: rss
+    url: "https://www.fibao.es/ofertas/feed/"
+    solo_empleo: true
+    por_titulacion: true                         # «Técnico/a Investigación PIN-0004»: la profesión solo está en la titulación
+    diario: false

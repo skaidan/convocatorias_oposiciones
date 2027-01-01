@@ -24,9 +24,11 @@ class Resultado:
     nuevas: list[Convocatoria] = field(default_factory=list)
 
 
-def analizar(anuncio: Anuncio, texto: str, leido: bool = True) -> Convocatoria | None:
+def analizar(anuncio: Anuncio, texto: str, leido: bool = True, por_titulacion: bool = False) -> Convocatoria | None:
     contexto = f"{anuncio.titulo}\n{anuncio.seccion}" if anuncio.fuente == "boe" else anuncio.titulo
     veredicto = clasificar(contexto, texto)
+    if por_titulacion and (pedida := ex.pide_informatica(texto)):   # el título no dice la profesión, la titulación sí
+        veredicto = ("alta", pedida)
     if not veredicto:
         return None
     if veredicto[0] == "revisar" and not clasificar(contexto) and not ex.plazas(anuncio.titulo, texto) and (
@@ -108,7 +110,7 @@ def rastrear(cliente, fuente: dict, historico: Historico, hoy: date, desde: date
             except Exception as e:
                 leido, fallo = False, True
                 r.errores.append(f"{a.id}: no se pudo leer ({type(e).__name__}: {str(e)[:100]})")
-            conv = analizar(a, texto, leido)
+            conv = analizar(a, texto, leido, fuente.get("por_titulacion", False))
             if conv:
                 r.nuevas.append(conv)
                 if leido or vetado:                            # si no, se reintenta en la próxima

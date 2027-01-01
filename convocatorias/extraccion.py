@@ -90,6 +90,13 @@ def requisitos(texto: str) -> list[str]:
     return salida[:3]
 
 
+def pide_informatica(texto: str) -> str:
+    """La frase de la titulación, si admite informática («bioinformática» sola no cuenta)."""
+    plano = " ".join(texto.split())
+    m = re.search(r"titulacion(?: academica)? (?:requerida|exigida|minima)[^.;]{0,300}?\b(?:informatica|telecomunicacion\w*)\b", normalizar(plano))
+    return plano[m.start():m.end()] if m else ""
+
+
 LENGUAS = {"catalán": r"\bcatalan?\b|llengua catalana|lengua catalana", "valenciano": r"(?<!comunidad )(?<!comunitat )(?<!generalitat )\bvalencian[oa]\b"
             # «valencià» sin tilde es igual que la ciudad: solo cuenta junto a una palabra de idioma
             r"|\b(?:coneixements?|nivell?|llengua|domini)(?: \w+){0,4} valencia\b", "gallego": r"gallego|lingua galega|galego",
@@ -149,6 +156,8 @@ def plazo(texto: str, publicado: date, fuente: str) -> tuple[str, str]:
     """(frase del plazo, fecha límite estimada o ''). Solo estima si está claro."""
     plano = " ".join(texto.split())
     n = normalizar(plano)
+    if m := re.search(r"fecha (?:de )?fin de presentacion de solicitudes: ?(\d{1,2})/(\d{1,2})/(\d{4})", n):
+        return plano[m.start():m.end()], date(int(m[3]), int(m[2]), int(m[1])).isoformat()
     for d in re.finditer(rf"\b{_NUM}\)?,? (?:\(\w+\) )?dias (habiles|naturales)?", n):
         i = n.rfind("plazo", max(0, d.start() - 200), d.start())
         fin = re.search(r"[.;](?: |$)", n[d.end():])

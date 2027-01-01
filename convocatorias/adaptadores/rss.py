@@ -65,7 +65,7 @@ def analizar(contenido: bytes, fuente: dict, dia: date) -> list[Anuncio]:
         salida.append(Anuncio(
             fuente=fuente["id"], id=ident or enlace,
             titulo=" ".join(f"{titulo}. {detalle}".split()) .lstrip(". ") if detalle and detalle != titulo else titulo,
-            fecha=dia, url=enlace, url_texto=enlace, organismo=organismo, seccion=campo("category"),
+            fecha=dia, url=enlace, url_texto=enlace, organismo=organismo or fuente.get("organismo", ""), seccion=campo("category"),
         ))
     if sin_fecha:
         raise ValueError(f"{sin_fecha} entradas del RSS sin fecha legible")

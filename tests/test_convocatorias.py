@@ -196,7 +196,7 @@ def test_documento_ilegible_se_reintenta(tmp_path):
 
 def test_catalogo():
     f = list(FUENTES.values())
-    assert len(f) == 67          # 63 boletines, un recopilador y tres webs municipales
+    assert len(f) == 68          # 63 boletines, un recopilador , tres webs municipales y una fundación
     assert [sum(x["ambito"] == a for x in f) for a in ("estatal", "autonomico", "provincial")] == [1, 19, 43]
 
 
@@ -866,3 +866,12 @@ def test_equivalencia_no_es_valenciano():
     assert lenguas("Deberá acreditarse el título ante la Comunidad Valenciana.") == []
     assert lenguas("Certificado de nivel C1 de valenciano.") == ["valenciano"]
     assert lenguas("Acreditar el nivell C1 de valencià.") == ["valenciano"]
+
+
+def test_contrato_cuya_profesion_solo_esta_en_la_titulacion():
+    a = Anuncio("fibao", "1522", "107/2026.- Técnico/a Investigación PIN-0004-2026", date(2026, 12, 17), "http://x")
+    t = ("Contrato de apoyo a la investigación. Titulación requerida: Licenciatura o Grado Universitario en Informática con conocimientos "
+         "de Bioinformática, o Grado en Bioquímica Fecha fin de presentación de solicitudes: 27/12/2026")
+    c = analizar(a, t, por_titulacion=True)
+    assert c.confianza == "alta" and c.fin_plazo_estimado == "2026-12-27"
+    assert analizar(a, "Titulación requerida: Grado en Enfermería con bioinformática.", por_titulacion=True) is None
