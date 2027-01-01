@@ -28,7 +28,7 @@
   "docm": "2026-12-31",
   "doe": "2026-12-31",
   "dogv": "2026-12-31",
-  "fibao": "2026-12-10",
+  "fibao": "2027-01-01",
   "web-almeria": "2026-12-31",
   "web-granada": "2026-12-31",
   "web-malaga": "2026-12-31"
@@ -513,6 +513,11 @@
    "titulo": "RESOLUCIÓN de 29 de diciembre, de la Presidencia del Consejo de Administración, por la que se publica la oferta pública de empleo de la entidad para el año 2026.",
    "url": "https://dogv.gva.es/datos/2026/12/30/pdf/2026_41586_es.pdf",
    "visto": "2026-12-31"
+  },
+  "fibao:1521": {
+   "titulo": "106/2026.- Investigador/a en formación PIP-0005-2026",
+   "url": "https://www.fibao.es/ofertas/ficha/1521/",
+   "visto": "2027-01-01"
   },
   "web-almeria:convocatoria-especifica-del-proceso-selectivo-para-la-provision-como-personal-2-cerrado": {
    "titulo": "CONVOCATORIA ESPECÍFICA DEL PROCESO SELECTIVO PARA LA PROVISIÓN, COMO PERSONAL FUNCIONARIO DE CARRERA, DE UNA PLAZA DE TÉCNICO DE SISTEMAS, GRUPO A, SUBGRUPO A2, POR CONCURSO-OPOSICIÓN, TURNO LIBRE",
