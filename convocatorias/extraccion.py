@@ -176,7 +176,10 @@ def plazo(texto: str, publicado: date, fuente: str) -> tuple[str, str]:
         en_boe = "boletin oficial del estado" in resto or re.search(r"\bboe\b", resto)
         empieza_aqui = en_boe if fuente == "boe" else not en_boe and "publicacion" in resto and re.search(r"boletin|bocyl|\bdoe\b|boib|\bboc\b|\bbop\b", resto)
         if fuente == "sas":                       # cuenta desde que sale en su web, sin boletín
-            empieza_aqui = "publicacion" in resto
+            # El pie de la firma electrónica puede partir la frase antes de llegar a «publicación»
+            empieza_aqui = bool(re.search(r"publicacion|contados desde|a contar|a partir", resto))
+            if firma := re.search(r"puede verificar la integridad|firmado por", resto):
+                fin = d.end() + firma.start()
         limite = fin_de_plazo(publicado, numero(d[1]), unidad).isoformat() if empieza_aqui else ""
         return plano[i:fin], limite
     return "", ""

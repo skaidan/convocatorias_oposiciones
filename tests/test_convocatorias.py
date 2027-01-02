@@ -951,3 +951,28 @@ def test_codigos_de_provincia():
     from convocatorias.lugar import PROVINCIAS
     assert set(INE.values()) == set(PROVINCIAS) and len(INE) == 52
     assert (INE["18"], INE["28"], INE["41"], INE["50"], INE["52"]) == ("Granada", "Madrid", "Sevilla", "Zaragoza", "Melilla")
+
+
+def test_sas_con_el_pie_de_firma_en_medio():
+    """Texto real de la convocatoria 11892: el plazo queda partido entre dos páginas."""
+    t = ("6.7.- El plazo de presentación de solicitudes será de diez días hábiles contados desde el día Puede verificar la integridad de este documento "
+         "mediante la lectura del código QR adjunto FIRMADO POR FULANA DE TAL 28/12/2026 siguiente a la publicación de la presente Resolución.")
+    frase, fin = ex.plazo(t, date(2026, 12, 28), "sas")
+    assert fin == "2027-01-13" and "FULANA" not in frase
+    t = "El plazo de solicitudes es de 5 días hábiles, a contar a partir del siguiente a la publicación de la presente Resolución."
+    assert ex.plazo(t, date(2026, 12, 28), "sas")[1] == "2027-01-05"
+
+
+def test_area_tic_sin_informatica_va_a_revisar():
+    """Títulos reales del 2/1/2027."""
+    from convocatorias.adaptadores import empleo_abierto
+    def confianza(titulo, url="https://x.es/1"):
+        o = {"id": "ineco:1", "organismo": "ineco", "titulo": titulo, "estado": "abierta", "pais": "ES", "areas": ["tic"], "url": url}
+        [a] = empleo_abierto.analizar({"ofertas": [o]}, FUENTES["empleo-abierto"], DIA, {})
+        return analizar(a, a.texto).confianza, a.url
+    for t in ("Inspector/a de Material Rodante", "Técnico/a Gestion Operaciones Drones", "Ingeniero/a Línea Aérea de Contacto", "Titulado-a Superior o Titulado-a Medio o Grado. UAS"):
+        assert confianza(t)[0] == "revisar", t
+    for t in ("Analista SAP BTP", "Analista .NET con C#", "Consultor/a en desarrollo y DevOps", "Beca Datos e IA", "Convocatoria 1 plaza Titulado/a Superior SAP módulo PA",
+              "Técnico/a de Gestión de Equipo CAU Nivel 2", "Administrador/a de Cabinas de Almacenamiento"):
+        assert confianza(t)[0] == "alta", t
+    assert confianza("Analista", "https://x.es/Cap-d&apos;Area")[1] == "https://x.es/Cap-d'Area"

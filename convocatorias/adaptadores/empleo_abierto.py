@@ -8,11 +8,19 @@ excluir        organismos que ya se leen en su propia web
 """
 from __future__ import annotations
 
+import html
 import json
+import re
 from datetime import date
 
+from ..filtro import clasificar, normalizar
 from ..lugar import PROVINCIAS
 from ..modelos import Anuncio, Plaza
+
+# Su área «tic» incluye telecomunicaciones y alguna oferta de trenes o drones: si el título no lo confirma, va a «A revisar a mano»
+DE_INFORMATICA = re.compile(
+    r"informati|computacion|software|\bdatos?\b|\bdata\b|\b(?:ia|ai)\b|inteligencia artificial|machine learning|mlops|devops|ciber|\bsap\b|\.net\b|\bjava\b"
+    r"|\banalista|programador|desarrollador|\btics?\b|\bcau\b|cloud|\bnube\b|servidor|almacenamiento|wintel|linux|bases de datos|\bweb\b|digitaliza|vulnerabilidad")
 
 # Código INE de cada provincia
 INE = dict(zip((f"{n:02d}" for n in range(1, 53)), (
@@ -40,16 +48,18 @@ def _json(cliente, url: str) -> dict:
 def analizar(datos: dict, fuente: dict, dia: date, nombres: dict[str, str]) -> list[Anuncio]:
     salida = []
     for o in datos["ofertas"]:
-        fin, url = o.get("plazo_fin") or "", str(o.get("url") or o.get("url_portal") or "")
+        fin, url = o.get("plazo_fin") or "", html.unescape(o.get("url") or o.get("url_portal") or "")
         if (o["estado"] != "abierta" or o.get("pais") not in (None, "ES") or o["organismo"] in fuente.get("excluir", [])
                 or (fin and fin < dia.isoformat()) or not url.startswith(("https://", "http://"))):
             continue
-        titulo = " ".join(o["titulo"].split())
+        titulo = " ".join(html.unescape(o["titulo"]).split())
         provincia = INE.get(o.get("provincia") or "", "")
         sitio = o.get("localidad") or provincia or o.get("ubicacion") or ""
-        texto = [titulo]
+        texto, confianza = [titulo], ""
         if "tic" in (o.get("areas") or []):       # «Analista ENS y GRC»: el título solo no basta
             texto.append("Puesto de informática, según Empleo Público Abierto.")
+            seguro = (clasificar(titulo) or [""])[0] == "alta" or DE_INFORMATICA.search(normalizar(titulo))
+            confianza = "alta" if seguro else "revisar"
         teletrabajo = o.get("teletrabajo_estado") == "menciona"
         if teletrabajo:
             texto.append("Ofrece teletrabajo.")
@@ -62,7 +72,7 @@ def analizar(datos: dict, fuente: dict, dia: date, nombres: dict[str, str]) -> l
             fecha=date.fromisoformat((o.get("publicada") or o.get("detectada") or dia.isoformat())[:10]),
             url=url.replace(" ", "%20").replace("(", "%28").replace(")", "%29"),
             organismo=o.get("empresa") or nombres.get(o["organismo"], o["organismo"]), texto="\n".join(texto),
-            datos={"tipo": "convocatoria", "requisitos": [d for d in detalles if d], "fin_plazo_estimado": fin,
+            datos={"tipo": "convocatoria", "confianza": confianza, "requisitos": [d for d in detalles if d], "fin_plazo_estimado": fin,
                    "plazo": f"hasta el {date.fromisoformat(fin):%d/%m/%Y}{hora}" if fin else "la oferta no da fecha de cierre",
                    "plazas": [Plaza("puesto", o["plazas"])] if o.get("plazas") else [],
                    "coordenadas": list(PROVINCIAS.get(provincia, ()))}))

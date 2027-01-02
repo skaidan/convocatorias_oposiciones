@@ -62,5 +62,6 @@ def analizar(contenido: bytes, fuente: dict) -> list[Anuncio]:
             fuente=fuente["id"], id=cod, titulo=f"{titulo} (Cod. {cod})", fecha=publicado, url=documentos[0][1], url_texto=documentos[0][1],
             organismo=fuente["organismo"] + (f" ({provincia})" if provincia else ""),
             texto="" if clasificar(titulo) else titulo,
-            datos={"tipo": "tramite" if cerrado else "convocatoria", "plazo": "Cerrado: ya hay listas publicadas" if cerrado else ""}))
+            # Sus bases citan la promoción interna temporal de pasada: no es el turno
+            datos={"turnos": None, "tipo": "tramite" if cerrado else "convocatoria", "plazo": "Cerrado: ya hay listas publicadas" if cerrado else ""}))
     return salida
